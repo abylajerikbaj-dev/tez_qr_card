@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="kk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#4f46e5">
+  <title>Онлайн визитка</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body { font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+    .card-accent { background: var(--accent, #4f46e5); }
+    .card-text { color: var(--accent, #4f46e5); }
+    .card-ring:focus { outline: 3px solid color-mix(in srgb, var(--accent, #4f46e5) 25%, white); outline-offset: 2px; }
+  </style>
+</head>
+<body class="min-h-screen bg-slate-50 text-slate-900">
+  <main class="mx-auto flex min-h-screen max-w-xl flex-col justify-center px-4 py-8 sm:px-6">
+    <div class="mb-5 text-center">
+      <a href="./index.html" class="inline-flex items-center gap-2 text-sm font-bold text-slate-500 hover:text-slate-800"><span class="grid h-8 w-8 place-items-center rounded-xl bg-indigo-600 text-xs text-white">QR</span> QR Визитка</a>
+    </div>
+    <section id="loading" class="rounded-3xl border border-slate-200 bg-white p-8 text-center shadow-sm" role="status">
+      <div class="mx-auto h-10 w-10 animate-spin rounded-full border-4 border-slate-200 border-t-indigo-600"></div>
+      <p class="mt-4 font-medium text-slate-600">Парақша жүктелуде…</p>
+    </section>
+    <section id="inactive" class="hidden rounded-3xl border border-slate-200 bg-white p-8 text-center shadow-sm">
+      <div class="mx-auto grid h-16 w-16 place-items-center rounded-2xl bg-amber-100 text-3xl">⌛</div>
+      <h1 class="mt-5 text-2xl font-bold">Парақша белсенді емес</h1>
+      <p class="mt-2 leading-6 text-slate-600">Бұл визитка уақытша қолжетімсіз. Кейінірек қайта кіріп көріңіз.</p>
+    </section>
+    <section id="notFound" class="hidden rounded-3xl border border-slate-200 bg-white p-8 text-center shadow-sm">
+      <div class="mx-auto grid h-16 w-16 place-items-center rounded-2xl bg-rose-100 text-3xl">!</div>
+      <h1 class="mt-5 text-2xl font-bold">Парақша табылмады</h1>
+      <p id="errorText" class="mt-2 leading-6 text-slate-600">Сілтемені тексеріп, қайта кіріп көріңіз.</p>
+    </section>
+    <article id="businessCard" class="hidden overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-xl shadow-slate-200/70">
+      <div class="card-accent h-2.5"></div>
+      <div class="p-6 sm:p-8">
+        <div class="flex h-16 w-16 items-center justify-center rounded-2xl bg-indigo-50 text-2xl font-black card-text" id="businessMark">QR</div>
+        <p id="eyebrow" class="mt-6 text-xs font-bold uppercase tracking-[.18em] card-text">БИЗНЕС ВИЗИТКАСЫ</p>
+        <h1 id="businessName" class="mt-2 break-words text-3xl font-black leading-tight tracking-tight sm:text-4xl"></h1>
+        <p id="description" class="mt-3 whitespace-pre-line break-words leading-7 text-slate-600"></p>
+        <div class="mt-7 space-y-3">
+          <button id="copyKaspi" type="button" class="card-accent card-ring hidden min-h-12 w-full rounded-xl px-4 py-3 text-left font-semibold text-white transition hover:opacity-90">
+            <span class="flex items-center justify-between gap-3"><span>Kaspi нөмірі</span><span id="kaspiNumber" class="break-all text-right text-sm font-medium"></span></span>
+          </button>
+          <a id="whatsappLink" class="card-ring hidden min-h-12 w-full items-center justify-between rounded-xl border border-slate-200 px-4 py-3 font-semibold transition hover:bg-slate-50" target="_blank" rel="noopener"><span>WhatsApp арқылы жазу</span><span aria-hidden="true" class="text-lg">↗</span></a>
+          <a id="instagramLink" class="card-ring hidden min-h-12 w-full items-center justify-between rounded-xl border border-slate-200 px-4 py-3 font-semibold transition hover:bg-slate-50" target="_blank" rel="noopener"><span>Instagram парақшасы</span><span aria-hidden="true" class="text-lg">↗</span></a>
+          <a id="twogisLink" class="card-ring hidden min-h-12 w-full items-center justify-between rounded-xl border border-slate-200 px-4 py-3 font-semibold transition hover:bg-slate-50" target="_blank" rel="noopener"><span>2GIS-тен табу</span><span aria-hidden="true" class="text-lg">↗</span></a>
+        </div>
+        <p id="copyMessage" class="mt-3 min-h-5 text-center text-sm text-emerald-700" role="status"></p>
+      </div>
+    </article>
+    <p class="mt-6 text-center text-xs text-slate-400">QR Визитка · Шағын бизнеске арналған онлайн парақша</p>
+  </main>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getFirestore, doc, getDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    // index.html файлындағы Firebase конфигурациясымен дәл бірдей мәндерді енгізіңіз.
+    const firebaseConfig = {
+      apiKey: "AIzaSyAZk6hUT0wDqKml0PMrkMo-DvnTZR1EF0U",
+      authDomain: "tezqr-15246.firebaseapp.com",
+      projectId: "tezqr-15246",
+      storageBucket: "tezqr-15246.firebasestorage.app",
+      messagingSenderId: "643651906299",
+      appId: "1:643651906299:web:56e042638232d9273f1e5e"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+    const byId = (id) => document.getElementById(id);
+
+    function reveal(sectionId) {
+      byId("loading").classList.add("hidden");
+      byId(sectionId).classList.remove("hidden");
+    }
+
+    function setSafeLink(element, value) {
+      if (!value) return;
+      try {
+        const url = new URL(value);
+        if (url.protocol !== "https:" && url.protocol !== "http:") return;
+        element.href = url.href;
+        element.classList.remove("hidden");
+        element.classList.add("flex");
+      } catch (error) {
+        console.warn("Жарамсыз сыртқы сілтеме көрсетілмеді.", error);
+      }
+    }
+
+    const params = new URLSearchParams(window.location.search);
+    const uid = params.get("id");
+    if (!uid || uid.length > 128 || !/^[A-Za-z0-9_-]+$/.test(uid)) {
+      byId("errorText").textContent = "Сілтемеде жарамды парақша идентификаторы жоқ.";
+      reveal("notFound");
+    } else {
+      try {
+        const snapshot = await getDoc(doc(db, "cards", uid));
+        if (!snapshot.exists()) {
+          reveal("notFound");
+        } else {
+          const data = snapshot.data();
+          if (data.active !== true) {
+            reveal("inactive");
+          } else {
+            const color = data.c === "emerald" ? "#059669" : "#2563eb";
+            document.documentElement.style.setProperty("--accent", color);
+            byId("businessName").textContent = data.n || "Бизнес парақшасы";
+            byId("description").textContent = data.d || "";
+            byId("eyebrow").textContent = data.n ? "ҚОШ КЕЛДІҢІЗ" : "БИЗНЕС ВИЗИТКАСЫ";
+            byId("businessMark").textContent = (data.n || "QR").trim().slice(0, 2).toLocaleUpperCase("kk");
+            if (data.k) {
+              byId("kaspiNumber").textContent = data.k;
+              byId("copyKaspi").classList.remove("hidden");
+              byId("copyKaspi").addEventListener("click", async () => {
+                try {
+                  await navigator.clipboard.writeText(data.k);
+                  byId("copyMessage").textContent = "Kaspi нөмірі көшірілді.";
+                } catch (error) {
+                  console.error("Нөмірді көшіру мүмкін болмады.", error);
+                  byId("copyMessage").textContent = "Көшіру мүмкін болмады. Нөмірді қолмен көшіріңіз: " + data.k;
+                  byId("copyMessage").classList.replace("text-emerald-700", "text-rose-600");
+                }
+              });
+            }
+            if (data.w) {
+              const phone = String(data.w).replace(/\D/g, "");
+              if (/^\d{10,15}$/.test(phone)) setSafeLink(byId("whatsappLink"), `https://wa.me/${phone}`);
+            }
+            setSafeLink(byId("instagramLink"), data.i);
+            setSafeLink(byId("twogisLink"), data.g);
+            document.title = `${data.n || "Визитка"} — QR Визитка`;
+            reveal("businessCard");
+          }
+        }
+      } catch (error) {
+        console.error("Firestore парақшасын оқу қатесі.", error);
+        byId("errorText").textContent = "Деректерді жүктеу мүмкін болмады. Интернетті және Firebase баптауларын тексеріңіз.";
+        reveal("notFound");
+      }
+    }
+  </script>
+</body>
+</html>

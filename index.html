@@ -1,0 +1,385 @@
+<!doctype html>
+<html lang="kk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f8fafc">
+  <title>QR Визитка — бизнесіңізге онлайн парақша</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <style>
+    body { font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+    .glass { background: rgba(255,255,255,.88); backdrop-filter: blur(14px); }
+    input, textarea { font-size: 16px; }
+  </style>
+</head>
+<body class="min-h-screen bg-slate-50 text-slate-900">
+  <header class="border-b border-slate-200/80 bg-white">
+    <div class="mx-auto flex max-w-6xl items-center justify-between px-4 py-4 sm:px-6">
+      <a href="./index.html" class="flex items-center gap-3" aria-label="QR Визитка басты бет">
+        <span class="grid h-10 w-10 place-items-center rounded-2xl bg-indigo-600 text-lg font-black text-white">QR</span>
+        <span><span class="block font-bold tracking-tight">QR Визитка</span><span class="block text-xs text-slate-500">Шағын бизнеске арналған</span></span>
+      </a>
+      <div id="accountArea" class="text-right text-sm text-slate-500"></div>
+    </div>
+  </header>
+
+  <main class="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-12">
+    <section class="grid items-center gap-8 lg:grid-cols-[1.05fr_.95fr]">
+      <div>
+        <span class="inline-flex items-center gap-2 rounded-full bg-indigo-50 px-3 py-1.5 text-xs font-semibold text-indigo-700"><span class="h-2 w-2 rounded-full bg-emerald-500"></span> Қазақстандағы шағын бизнеске</span>
+        <h1 class="mt-5 max-w-2xl text-4xl font-black leading-tight tracking-tight sm:text-5xl">Клиенттеріңізге арналған <span class="text-indigo-600">бір QR-визитка.</span></h1>
+        <p class="mt-4 max-w-xl text-base leading-7 text-slate-600">Дүкеніңіз, салоныңыз немесе дәмханаңыз үшін байланыс пен пайдалы сілтемелерді бір әдемі парақшаға жинаңыз.</p>
+        <div class="mt-6 flex flex-wrap gap-3 text-sm text-slate-600">
+          <span class="rounded-xl border border-slate-200 bg-white px-3 py-2">✓ Бір сілтеме</span>
+          <span class="rounded-xl border border-slate-200 bg-white px-3 py-2">✓ QR-кодты жүктеу</span>
+          <span class="rounded-xl border border-slate-200 bg-white px-3 py-2">✓ Телефоннан басқару</span>
+        </div>
+      </div>
+      <div class="glass rounded-3xl border border-slate-200 p-5 shadow-xl shadow-slate-200/60 sm:p-7">
+        <div class="flex items-start justify-between gap-4">
+          <div><p class="text-sm font-semibold text-indigo-600">Бастау оңай</p><h2 class="mt-1 text-2xl font-bold">Жеке парақшаңызды жасаңыз</h2></div>
+          <span class="rounded-2xl bg-indigo-50 p-3 text-xl">✦</span>
+        </div>
+        <p class="mt-3 text-sm leading-6 text-slate-600">Google аккаунтыңызбен кіріп, бизнес деректерін толтырыңыз. Қосылғаннан кейін сілтеме мен QR-код бірден дайын болады.</p>
+        <button id="signInButton" class="mt-6 flex min-h-12 w-full items-center justify-center gap-3 rounded-xl bg-slate-900 px-4 py-3 font-semibold text-white transition hover:bg-slate-700 disabled:cursor-not-allowed disabled:opacity-60">
+          <svg aria-hidden="true" viewBox="0 0 24 24" class="h-5 w-5 rounded-full bg-white p-0.5"><path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.55-.2-2.27H12v4.3h6.44a5.5 5.5 0 0 1-2.39 3.61v3h3.87c2.27-2.09 3.57-5.17 3.57-8.64Z"/><path fill="#34A853" d="M12 24c3.24 0 5.96-1.08 7.95-2.92l-3.87-3c-1.08.72-2.46 1.15-4.08 1.15-3.14 0-5.8-2.12-6.75-4.97H1.25v3.09A12 12 0 0 0 12 24Z"/><path fill="#FBBC05" d="M5.25 14.26a7.2 7.2 0 0 1 0-4.52V6.65h-4A12 12 0 0 0 0 12c0 1.94.46 3.77 1.25 5.35l4-3.09Z"/><path fill="#EA4335" d="M12 4.77c1.76 0 3.34.6 4.59 1.8l3.44-3.43C17.95 1.19 15.24 0 12 0A12 12 0 0 0 1.25 6.65l4 3.09C6.2 6.89 8.86 4.77 12 4.77Z"/></svg>
+          <span>Google арқылы кіру</span>
+        </button>
+        <p id="authMessage" class="mt-3 min-h-5 text-sm text-rose-600" role="status"></p>
+        <p class="mt-2 text-xs leading-5 text-slate-500">Кіру арқылы сервис ережелерін қабылдайсыз. Төлем сервис ішінде автоматты өңделмейді.</p>
+      </div>
+    </section>
+
+    <section id="workspace" class="mt-10 hidden">
+      <div class="mb-5 flex flex-wrap items-end justify-between gap-3">
+        <div><p class="text-sm font-semibold text-indigo-600">Басқару тақтасы</p><h2 class="mt-1 text-2xl font-bold">Визиткаңызды баптаңыз</h2></div>
+        <button id="signOutButton" class="rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold hover:bg-slate-100">Шығу</button>
+      </div>
+      <div class="grid gap-5 lg:grid-cols-[1.15fr_.85fr]">
+        <form id="profileForm" class="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7">
+          <div class="grid gap-4 sm:grid-cols-2">
+            <label class="sm:col-span-2"><span class="mb-1.5 block text-sm font-semibold">Дүкеннің немесе бизнестің атауы *</span><input id="businessName" required maxlength="80" autocomplete="organization" class="w-full rounded-xl border border-slate-300 px-4 py-3 outline-none transition focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100" placeholder="Мысалы: Арай гүлдер дүкені"></label>
+            <label class="sm:col-span-2"><span class="mb-1.5 block text-sm font-semibold">Қысқаша сипаттама *</span><textarea id="description" required rows="3" maxlength="240" class="w-full resize-y rounded-xl border border-slate-300 px-4 py-3 outline-none transition focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100" placeholder="Біз туралы қысқаша жазыңыз"></textarea></label>
+            <label><span class="mb-1.5 block text-sm font-semibold">Kaspi нөмірі *</span><input id="kaspi" required inputmode="tel" maxlength="30" autocomplete="tel" class="w-full rounded-xl border border-slate-300 px-4 py-3 outline-none focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100" placeholder="+7 7XX XXX XX XX"></label>
+            <label><span class="mb-1.5 block text-sm font-semibold">WhatsApp нөмірі *</span><input id="whatsapp" required inputmode="tel" maxlength="30" autocomplete="tel" class="w-full rounded-xl border border-slate-300 px-4 py-3 outline-none focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100" placeholder="+7 7XX XXX XX XX"></label>
+            <label><span class="mb-1.5 block text-sm font-semibold">Instagram сілтемесі</span><input id="instagram" type="url" maxlength="300" class="w-full rounded-xl border border-slate-300 px-4 py-3 outline-none focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100" placeholder="https://instagram.com/атауы"></label>
+            <label><span class="mb-1.5 block text-sm font-semibold">2GIS сілтемесі</span><input id="twogis" type="url" maxlength="500" class="w-full rounded-xl border border-slate-300 px-4 py-3 outline-none focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100" placeholder="https://2gis.kz/..."></label>
+            <label class="sm:col-span-2"><span class="mb-1.5 block text-sm font-semibold">Тақырып түсі</span><select id="themeColor" class="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 outline-none focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100"><option value="blue">Көк</option><option value="emerald">Жасыл</option></select></label>
+          </div>
+          <button id="saveButton" type="submit" class="mt-5 min-h-12 w-full rounded-xl bg-indigo-600 px-4 py-3 font-semibold text-white transition hover:bg-indigo-700 disabled:opacity-60">Өзгерістерді сақтау</button>
+          <p id="saveMessage" class="mt-3 min-h-5 text-sm" role="status"></p>
+        </form>
+
+        <aside class="space-y-5">
+          <div class="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+            <div class="flex items-center justify-between gap-3">
+              <div><p class="text-sm font-semibold text-slate-500">Парақша мәртебесі</p><p id="statusText" class="mt-1 font-bold">Деректерді сақтаңыз</p></div>
+              <span id="statusBadge" class="rounded-full bg-slate-100 px-3 py-1.5 text-xs font-bold text-slate-600">Дайындалуда</span>
+            </div>
+            <div id="shareArea" class="mt-5 hidden border-t border-slate-100 pt-5">
+              <p class="text-sm font-semibold">Жеке сілтемеңіз</p>
+              <a id="cardLink" class="mt-2 block break-all rounded-xl bg-slate-50 p-3 text-sm text-indigo-700 underline decoration-indigo-200 underline-offset-2" target="_blank" rel="noopener"></a>
+              <div class="mt-4 flex flex-col items-center rounded-2xl bg-slate-50 p-4">
+                <div id="qrCode" class="grid min-h-[220px] min-w-[220px] place-items-center overflow-hidden rounded-xl bg-white p-2" aria-label="Визиткаға арналған QR-код"></div>
+                <button id="downloadQr" type="button" class="mt-3 w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm font-semibold hover:bg-slate-100">QR-кодты жүктеп алу</button>
+              </div>
+            </div>
+          </div>
+          <div class="rounded-3xl border border-amber-200 bg-amber-50 p-5 sm:p-6">
+            <p class="text-sm font-bold text-amber-950">Іске қосу</p>
+            <p id="paymentStatus" class="mt-2 text-sm leading-6 text-amber-900">Іске қосу құны — 2 000 тг, чекті WhatsApp-қа жіберіңіз.</p>
+            <a id="paymentButton" href="#" target="_blank" rel="noopener" class="mt-4 flex min-h-11 items-center justify-center rounded-xl bg-emerald-600 px-4 py-3 text-center text-sm font-bold text-white transition hover:bg-emerald-700">Чекті WhatsApp-қа жіберу</a>
+            <p class="mt-3 text-xs leading-5 text-amber-800">Әкімші төлемді тексерген соң парақшаңызды іске қосады. Бұл батырма төлемді автоматты растамайды.</p>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <section id="adminPanel" class="mt-12 hidden rounded-3xl border border-violet-200 bg-white p-5 shadow-sm sm:p-7">
+      <div class="flex flex-wrap items-start justify-between gap-3">
+        <div><p class="text-sm font-semibold text-violet-700">Әкімшіге ғана көрінеді</p><h2 class="mt-1 text-2xl font-bold">Клиенттерді басқару</h2></div>
+        <button id="refreshClients" class="rounded-xl border border-slate-300 px-4 py-2 text-sm font-semibold hover:bg-slate-50">Жаңарту</button>
+      </div>
+      <p id="adminMessage" class="mt-4 text-sm text-slate-600" role="status"></p>
+      <div id="clientList" class="mt-4 space-y-3"></div>
+    </section>
+    <footer class="mt-12 border-t border-slate-200 pt-5 text-center text-xs leading-5 text-slate-500">QR Визитка · Қазақстандағы шағын бизнеске арналған онлайн құрал</footer>
+  </main>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getAuth, GoogleAuthProvider, onAuthStateChanged, signInWithRedirect, getRedirectResult, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import { getFirestore, doc, getDoc, setDoc, collection, getDocs, updateDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    // Firebase Console → Project settings → Your apps бөліміндегі мәндермен ауыстырыңыз.
+    const firebaseConfig = {
+      apiKey: "AIzaSyAZk6hUT0wDqKml0PMrkMo-DvnTZR1EF0U",
+      authDomain: "tezqr-15246.firebaseapp.com",
+      projectId: "tezqr-15246",
+      storageBucket: "tezqr-15246.firebasestorage.app",
+      messagingSenderId: "643651906299",
+      appId: "1:643651906299:web:56e042638232d9273f1e5e"
+    };
+    // Әкімшінің Firebase Auth-тағы Google аккаунт email-ін жазыңыз.
+    const ADMIN_EMAIL = "admin@example.com";
+    // WhatsApp нөмірі: ел коды + нөмір, тек сандар (мысалы, 77011234567).
+    const ADMIN_WHATSAPP = "77771234567";
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+    const provider = new GoogleAuthProvider();
+    provider.setCustomParameters({ prompt: "select_account" });
+    const byId = (id) => document.getElementById(id);
+    const signInButton = byId("signInButton");
+    const authMessage = byId("authMessage");
+    let signedInUser = null;
+    let customerData = null;
+    let qrInstance = null;
+
+    function showError(target, error, fallback) {
+      console.error(fallback, error);
+      target.textContent = fallback + (error?.message ? ` (${error.message})` : "");
+      target.classList.remove("text-emerald-700");
+      target.classList.add("text-rose-600");
+    }
+
+    function makeCardUrl(uid) {
+      const url = new URL("card.html", window.location.href);
+      url.searchParams.set("id", uid);
+      return url.href;
+    }
+
+    function setPaymentLink(uid) {
+      const phone = ADMIN_WHATSAPP.replace(/\D/g, "");
+      const text = `Сәлеметсіз бе! QR-визитканы іске қосу үшін 2 000 тг төледім. UID: ${uid}`;
+      const link = byId("paymentButton");
+      if (!/^\d{10,15}$/.test(phone)) {
+        link.href = "#";
+        link.onclick = (event) => {
+          event.preventDefault();
+          alert("index.html файлындағы ADMIN_WHATSAPP орнына әкімшінің WhatsApp нөмірін енгізіңіз.");
+        };
+        return;
+      }
+      link.onclick = null;
+      link.href = `https://wa.me/${phone}?text=${encodeURIComponent(text)}`;
+    }
+
+    function updateQr(uid) {
+      const link = makeCardUrl(uid);
+      byId("shareArea").classList.remove("hidden");
+      byId("cardLink").href = link;
+      byId("cardLink").textContent = link;
+      const qrElement = byId("qrCode");
+      qrElement.replaceChildren();
+      if (typeof window.QRCode !== "function") {
+        qrElement.textContent = "QR-код кітапханасы жүктелмеді. Интернет байланысын тексеріңіз.";
+        return;
+      }
+      qrInstance = new QRCode(qrElement, { text: link, width: 220, height: 220, colorDark: "#0f172a", colorLight: "#ffffff", correctLevel: QRCode.CorrectLevel.H });
+    }
+
+    function renderStatus(active) {
+      const badge = byId("statusBadge");
+      if (active) {
+        byId("statusText").textContent = "Парақшаңыз белсенді";
+        byId("paymentStatus").textContent = "Төлем расталып, парақша іске қосылды. Сілтемені клиенттеріңізге жіберіңіз.";
+        byId("paymentButton").classList.add("hidden");
+        badge.textContent = "Белсенді";
+        badge.className = "rounded-full bg-emerald-100 px-3 py-1.5 text-xs font-bold text-emerald-700";
+      } else {
+        byId("statusText").textContent = "Парақша іске қосылмаған";
+        byId("paymentStatus").textContent = "Іске қосу құны — 2 000 тг, чекті WhatsApp-қа жіберіңіз.";
+        byId("paymentButton").classList.remove("hidden");
+        badge.textContent = "Белсенді емес";
+        badge.className = "rounded-full bg-amber-100 px-3 py-1.5 text-xs font-bold text-amber-800";
+      }
+    }
+
+    function fillForm(data) {
+      byId("businessName").value = data.n || "";
+      byId("description").value = data.d || "";
+      byId("kaspi").value = data.k || "";
+      byId("whatsapp").value = data.w || "";
+      byId("instagram").value = data.i || "";
+      byId("twogis").value = data.g || "";
+      byId("themeColor").value = data.c === "emerald" ? "emerald" : "blue";
+    }
+
+    function validOptionalUrl(value, label) {
+      if (!value) return "";
+      let parsed;
+      try { parsed = new URL(value); } catch { throw new Error(`${label}: сілтемені https:// арқылы толық енгізіңіз.`); }
+      if (parsed.protocol !== "https:" && parsed.protocol !== "http:") throw new Error(`${label}: тек http немесе https сілтемесін қолданыңыз.`);
+      return parsed.href;
+    }
+
+    async function loadProfile(user) {
+      const ref = doc(db, "cards", user.uid);
+      const snapshot = await getDoc(ref);
+      customerData = snapshot.exists() ? snapshot.data() : null;
+      fillForm(customerData || {});
+      if (customerData) {
+        renderStatus(customerData.active === true);
+        updateQr(user.uid);
+      } else {
+        byId("statusText").textContent = "Алдымен деректерді сақтаңыз";
+        byId("statusBadge").textContent = "Деректер жоқ";
+        byId("statusBadge").className = "rounded-full bg-slate-100 px-3 py-1.5 text-xs font-bold text-slate-600";
+        byId("paymentStatus").textContent = "Парақшаңызды сақтағаннан кейін іске қосу үшін 2 000 тг төлем жасап, чекті WhatsApp-қа жіберіңіз.";
+        byId("paymentButton").classList.remove("hidden");
+        byId("shareArea").classList.add("hidden");
+      }
+      setPaymentLink(user.uid);
+    }
+
+    async function loadAdminClients() {
+      const list = byId("clientList");
+      byId("adminMessage").textContent = "Клиенттер жүктелуде…";
+      list.replaceChildren();
+      try {
+        const snapshot = await getDocs(collection(db, "cards"));
+        if (snapshot.empty) {
+          byId("adminMessage").textContent = "Әзірге тіркелген клиент жоқ.";
+          return;
+        }
+        byId("adminMessage").textContent = `${snapshot.size} клиент`;
+        snapshot.forEach((customerDoc) => {
+          const data = customerDoc.data();
+          const row = document.createElement("article");
+          row.className = "flex flex-col gap-3 rounded-2xl border border-slate-200 p-4 sm:flex-row sm:items-center sm:justify-between";
+          const details = document.createElement("div");
+          details.className = "min-w-0";
+          const name = document.createElement("p");
+          name.className = "truncate font-semibold";
+          name.textContent = data.n || "Атауы енгізілмеген";
+          const uid = document.createElement("p");
+          uid.className = "mt-1 break-all text-xs text-slate-500";
+          uid.textContent = customerDoc.id;
+          const state = document.createElement("p");
+          state.className = `mt-1 text-xs font-semibold ${data.active === true ? "text-emerald-700" : "text-amber-700"}`;
+          state.textContent = data.active === true ? "Белсенді" : "Белсенді емес";
+          details.append(name, uid, state);
+          const actions = document.createElement("div");
+          actions.className = "flex shrink-0 gap-2";
+          const open = document.createElement("a");
+          open.href = makeCardUrl(customerDoc.id);
+          open.target = "_blank";
+          open.rel = "noopener";
+          open.className = "rounded-xl border border-slate-300 px-3 py-2 text-sm font-semibold hover:bg-slate-50";
+          open.textContent = "Парақшаны ашу";
+          const toggle = document.createElement("button");
+          toggle.type = "button";
+          toggle.className = `rounded-xl px-3 py-2 text-sm font-semibold text-white ${data.active === true ? "bg-rose-600 hover:bg-rose-700" : "bg-emerald-600 hover:bg-emerald-700"}`;
+          toggle.textContent = data.active === true ? "Өшіру" : "Қосу";
+          toggle.addEventListener("click", async () => {
+            toggle.disabled = true;
+            try {
+              await updateDoc(doc(db, "cards", customerDoc.id), { active: data.active !== true });
+              await loadAdminClients();
+              if (signedInUser?.uid === customerDoc.id) await loadProfile(signedInUser);
+            } catch (error) {
+              showError(byId("adminMessage"), error, "Мәртебені өзгерту мүмкін болмады.");
+              toggle.disabled = false;
+            }
+          });
+          actions.append(open, toggle);
+          row.append(details, actions);
+          list.append(row);
+        });
+      } catch (error) {
+        showError(byId("adminMessage"), error, "Клиенттер тізімін жүктеу мүмкін болмады.");
+      }
+    }
+
+    signInButton.addEventListener("click", async () => {
+      authMessage.textContent = "";
+      signInButton.disabled = true;
+      try { await signInWithRedirect(auth, provider); }
+      catch (error) {
+        showError(authMessage, error, "Google арқылы кіру мүмкін болмады.");
+        signInButton.disabled = false;
+      }
+    });
+
+    byId("signOutButton").addEventListener("click", () => signOut(auth).catch((error) => showError(authMessage, error, "Аккаунттан шығу мүмкін болмады.")));
+    byId("refreshClients").addEventListener("click", loadAdminClients);
+    byId("profileForm").addEventListener("submit", async (event) => {
+      event.preventDefault();
+      if (!signedInUser) return;
+      const message = byId("saveMessage");
+      const button = byId("saveButton");
+      button.disabled = true;
+      message.textContent = "";
+      try {
+        const profile = {
+          uid: signedInUser.uid,
+          n: byId("businessName").value.trim(),
+          d: byId("description").value.trim(),
+          k: byId("kaspi").value.trim(),
+          w: byId("whatsapp").value.trim(),
+          i: validOptionalUrl(byId("instagram").value.trim(), "Instagram"),
+          g: validOptionalUrl(byId("twogis").value.trim(), "2GIS"),
+          c: byId("themeColor").value
+        };
+        if (!profile.n) throw new Error("Бизнес атауын енгізіңіз.");
+        const ref = doc(db, "cards", signedInUser.uid);
+        const old = await getDoc(ref);
+        if (!old.exists()) {
+          await setDoc(ref, { ...profile, active: false });
+        } else {
+          await setDoc(ref, profile, { merge: true });
+        }
+        await loadProfile(signedInUser);
+        message.textContent = "Деректер сәтті сақталды.";
+        message.classList.remove("text-rose-600");
+        message.classList.add("text-emerald-700");
+      } catch (error) {
+        showError(message, error, "Деректерді сақтау мүмкін болмады.");
+      } finally {
+        button.disabled = false;
+      }
+    });
+
+    byId("downloadQr").addEventListener("click", () => {
+      const canvas = byId("qrCode").querySelector("canvas");
+      if (!canvas) {
+        byId("saveMessage").textContent = "QR-код дайын емес. Интернет байланысын тексеріп, бетті қайта жүктеңіз.";
+        byId("saveMessage").className = "mt-3 min-h-5 text-sm text-rose-600";
+        return;
+      }
+      const link = document.createElement("a");
+      link.download = "qr-vizitka.png";
+      link.href = canvas.toDataURL("image/png");
+      link.click();
+    });
+
+    try { await getRedirectResult(auth); }
+    catch (error) { showError(authMessage, error, "Google аккаунтына кіру аяқталмады."); }
+
+    onAuthStateChanged(auth, async (user) => {
+      signedInUser = user;
+      signInButton.disabled = false;
+      if (!user) {
+        byId("accountArea").textContent = "";
+        byId("workspace").classList.add("hidden");
+        byId("adminPanel").classList.add("hidden");
+        signInButton.classList.remove("hidden");
+        return;
+      }
+      byId("accountArea").textContent = user.displayName || user.email || "";
+      signInButton.classList.add("hidden");
+      byId("workspace").classList.remove("hidden");
+      byId("adminPanel").classList.toggle("hidden", (user.email || "").toLowerCase() !== ADMIN_EMAIL.toLowerCase());
+      try {
+        await loadProfile(user);
+        if ((user.email || "").toLowerCase() === ADMIN_EMAIL.toLowerCase()) await loadAdminClients();
+      } catch (error) {
+        showError(byId("saveMessage"), error, "Парақша деректерін жүктеу мүмкін болмады. Firebase баптауларын тексеріңіз.");
+      }
+    });
+  </script>
+</body>
+</html>
