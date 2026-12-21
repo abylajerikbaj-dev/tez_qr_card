@@ -103,6 +103,8 @@
                 <div id="qrCode" class="grid min-h-[220px] min-w-[220px] place-items-center overflow-hidden rounded-xl bg-white p-2" aria-label="Визиткаға арналған QR-код"></div>
                 <div id="contactBadges" class="mt-4 flex flex-wrap justify-center gap-2" aria-label="Қолжетімді байланыс түрлері"></div>
                 <button id="downloadQr" type="button" class="mt-4 w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm font-semibold hover:bg-slate-100">QR-постерді жүктеп алу</button>
+                <button id="writeNfc" type="button" class="mt-3 w-full rounded-xl bg-indigo-600 px-4 py-3 text-sm font-semibold text-white transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-60">NFC картаға жазу</button>
+                <p id="nfcMessage" class="mt-2 min-h-5 text-center text-sm text-slate-600" role="status" aria-live="polite"></p>
               </div>
             </div>
           </div>
@@ -731,6 +733,75 @@
         message.className = "mt-3 min-h-5 text-sm text-emerald-700";
       } catch (error) {
         showError(message, error, "Постерді жасау мүмкін болмады.");
+      } finally {
+        button.disabled = false;
+      }
+    });
+
+    async function copyCardUrl(url) {
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(url);
+        return;
+      }
+      const field = document.createElement("textarea");
+      field.value = url;
+      field.setAttribute("readonly", "");
+      field.style.position = "fixed";
+      field.style.opacity = "0";
+      document.body.append(field);
+      let copied = false;
+      try {
+        field.select();
+        copied = document.execCommand("copy");
+      } finally {
+        field.remove();
+      }
+      if (!copied) throw new Error("Сілтемені буферге көшіру мүмкін болмады.");
+    }
+
+    byId("writeNfc").addEventListener("click", async () => {
+      const button = byId("writeNfc");
+      const message = byId("nfcMessage");
+      if (!signedInUser || !customerData) {
+        message.textContent = "Алдымен визитка деректерін сақтаңыз.";
+        message.className = "mt-2 min-h-5 text-center text-sm text-rose-600";
+        return;
+      }
+
+      const cardUrl = makeCardUrl(signedInUser.uid);
+      button.disabled = true;
+      message.textContent = "";
+      message.className = "mt-2 min-h-5 text-center text-sm text-slate-600";
+      try {
+        if (!window.isSecureContext || !("NDEFReader" in window)) {
+          try {
+            await copyCardUrl(cardUrl);
+          } catch (error) {
+            console.warn("NFC қолмен жазуға арналған сілтемені көшіру мүмкін болмады.", error);
+            message.textContent = `Сілтемені қолмен көшіріп, NFC Tools ішінде URL ретінде жазыңыз: ${cardUrl}`;
+            message.className = "mt-2 break-all text-center text-sm text-amber-700";
+            return;
+          }
+          message.textContent = "Сілтеме буферге көшірілді. NFC Tools қолданбасында URL ретінде жазыңыз.";
+          message.className = "mt-2 min-h-5 text-center text-sm text-emerald-700";
+          return;
+        }
+
+        message.textContent = "Картаны телефонның артына тигізіңіз…";
+        const ndef = new window.NDEFReader();
+        await ndef.write({ records: [{ recordType: "url", data: cardUrl }] });
+        message.textContent = "Жазылды!";
+        message.className = "mt-2 min-h-5 text-center text-sm text-emerald-700";
+      } catch (error) {
+        if (error?.name === "NotAllowedError" || error?.name === "AbortError") {
+          message.textContent = "Бас тартылды.";
+          message.className = "mt-2 min-h-5 text-center text-sm text-amber-700";
+        } else {
+          showError(message, error, "NFC картаға жазу мүмкін болмады.");
+          message.classList.add("text-sm", "text-center");
+          message.classList.remove("mt-3");
+          message.classList.add("mt-2");
+        }
       } finally {
         button.disabled = false;
       }
