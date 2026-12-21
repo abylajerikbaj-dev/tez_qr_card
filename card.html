@@ -17,22 +17,23 @@
 <body class="min-h-screen bg-slate-50 text-slate-900">
   <main class="mx-auto flex min-h-screen max-w-xl flex-col justify-center px-4 py-8 sm:px-6">
     <div class="mb-5 text-center">
-      <a href="./index.html" class="inline-flex items-center gap-2 text-sm font-bold text-slate-500 hover:text-slate-800"><span class="grid h-8 w-8 place-items-center rounded-xl bg-indigo-600 text-xs text-white">QR</span> QR Визитка</a>
+      <a href="./index.html" class="inline-flex items-center gap-2 text-sm font-bold text-slate-500 hover:text-slate-800"><span class="grid h-8 w-8 place-items-center rounded-xl bg-indigo-600 text-xs text-white">QR</span> <span id="brandName">QR Визитка</span></a>
     </div>
     <section id="loading" class="rounded-3xl border border-slate-200 bg-white p-8 text-center shadow-sm" role="status">
       <div class="mx-auto h-10 w-10 animate-spin rounded-full border-4 border-slate-200 border-t-indigo-600"></div>
-      <p class="mt-4 font-medium text-slate-600">Парақша жүктелуде…</p>
+      <p id="loadingMessage" class="mt-4 font-medium text-slate-600">Парақша жүктелуде…</p>
     </section>
     <section id="inactive" class="hidden rounded-3xl border border-slate-200 bg-white p-8 text-center shadow-sm">
       <div class="mx-auto grid h-16 w-16 place-items-center rounded-2xl bg-amber-100 text-3xl">⌛</div>
-      <h1 class="mt-5 text-2xl font-bold">Парақша белсенді емес</h1>
-      <p class="mt-2 leading-6 text-slate-600">Бұл визитка уақытша қолжетімсіз. Кейінірек қайта кіріп көріңіз.</p>
+      <h1 id="inactiveTitle" class="mt-5 text-2xl font-bold">Парақша белсенді емес</h1>
+      <p id="inactiveMessage" class="mt-2 leading-6 text-slate-600">Бұл визитка уақытша қолжетімсіз. Кейінірек қайта кіріп көріңіз.</p>
     </section>
     <section id="notFound" class="hidden rounded-3xl border border-slate-200 bg-white p-8 text-center shadow-sm">
       <div class="mx-auto grid h-16 w-16 place-items-center rounded-2xl bg-rose-100 text-3xl">!</div>
-      <h1 class="mt-5 text-2xl font-bold">Парақша табылмады</h1>
+      <h1 id="notFoundTitle" class="mt-5 text-2xl font-bold">Парақша табылмады</h1>
       <p id="errorText" class="mt-2 leading-6 text-slate-600">Сілтемені тексеріп, қайта кіріп көріңіз.</p>
     </section>
+    <div id="languageSwitcher" class="mb-3 hidden justify-end gap-2" aria-label="Тілді таңдау"></div>
     <article id="businessCard" class="hidden overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-xl shadow-slate-200/70">
       <div class="card-accent h-2.5"></div>
       <div class="p-6 sm:p-8">
@@ -43,38 +44,38 @@
         <p id="tagline" class="mt-2 whitespace-pre-line break-words font-semibold card-text"></p>
         <div class="mt-7 space-y-3">
           <button id="copyKaspi" type="button" class="card-accent card-ring hidden min-h-12 w-full rounded-xl px-4 py-3 text-left font-semibold text-white transition hover:opacity-90">
-            <span class="flex items-center justify-between gap-3"><span>Kaspi нөмірі</span><span id="kaspiNumber" class="break-all text-right text-sm font-medium"></span></span>
+            <span class="flex items-center justify-between gap-3"><span id="kaspiLabel">Kaspi нөмірі</span><span id="kaspiNumber" class="break-all text-right text-sm font-medium"></span></span>
           </button>
-          <a id="whatsappLink" class="card-ring hidden min-h-12 w-full items-center justify-between rounded-xl border border-slate-200 px-4 py-3 font-semibold transition hover:bg-slate-50" target="_blank" rel="noopener"><span>WhatsApp арқылы жазу</span><span aria-hidden="true" class="text-lg">↗</span></a>
-          <a id="instagramLink" class="card-ring hidden min-h-12 w-full items-center justify-between rounded-xl border border-slate-200 px-4 py-3 font-semibold transition hover:bg-slate-50" target="_blank" rel="noopener"><span>Instagram парақшасы</span><span aria-hidden="true" class="text-lg">↗</span></a>
-          <a id="twogisLink" class="card-ring hidden min-h-12 w-full items-center justify-between rounded-xl border border-slate-200 px-4 py-3 font-semibold transition hover:bg-slate-50" target="_blank" rel="noopener"><span>2GIS-тен табу</span><span aria-hidden="true" class="text-lg">↗</span></a>
-          <a id="telegramLink" class="card-ring hidden min-h-12 w-full items-center justify-between rounded-xl border border-slate-200 px-4 py-3 font-semibold transition hover:bg-slate-50" target="_blank" rel="noopener"><span>Telegram арқылы байланысу</span><span aria-hidden="true" class="text-lg">↗</span></a>
+          <a id="whatsappLink" class="card-ring hidden min-h-12 w-full items-center justify-between rounded-xl border border-slate-200 px-4 py-3 font-semibold transition hover:bg-slate-50" target="_blank" rel="noopener"><span id="whatsappLabel">WhatsApp арқылы жазу</span><span aria-hidden="true" class="text-lg">↗</span></a>
+          <a id="instagramLink" class="card-ring hidden min-h-12 w-full items-center justify-between rounded-xl border border-slate-200 px-4 py-3 font-semibold transition hover:bg-slate-50" target="_blank" rel="noopener"><span id="instagramLabel">Instagram парақшасы</span><span aria-hidden="true" class="text-lg">↗</span></a>
+          <a id="twogisLink" class="card-ring hidden min-h-12 w-full items-center justify-between rounded-xl border border-slate-200 px-4 py-3 font-semibold transition hover:bg-slate-50" target="_blank" rel="noopener"><span id="twogisLabel">2GIS-тен табу</span><span aria-hidden="true" class="text-lg">↗</span></a>
+          <a id="telegramLink" class="card-ring hidden min-h-12 w-full items-center justify-between rounded-xl border border-slate-200 px-4 py-3 font-semibold transition hover:bg-slate-50" target="_blank" rel="noopener"><span id="telegramLabel">Telegram арқылы байланысу</span><span aria-hidden="true" class="text-lg">↗</span></a>
         </div>
         <p id="copyMessage" class="mt-3 min-h-5 text-center text-sm text-emerald-700" role="status"></p>
         <section id="wifiSection" class="mt-7 hidden border-t border-slate-100 pt-6">
-          <h2 class="text-xl font-bold">Қонақ Wi-Fi</h2>
+          <h2 id="wifiTitle" class="text-xl font-bold">Қонақ Wi-Fi</h2>
           <div class="mt-4 space-y-3">
             <div class="rounded-xl bg-slate-50 p-4">
-              <p class="text-xs font-semibold uppercase tracking-wide text-slate-500">Wi-Fi атауы (SSID)</p>
+              <p id="wifiSsidLabel" class="text-xs font-semibold uppercase tracking-wide text-slate-500">Wi-Fi атауы (SSID)</p>
               <p id="wifiSsidText" class="mt-1 break-all font-semibold"></p>
               <button id="copyWifiSsid" type="button" class="card-ring mt-3 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-semibold hover:bg-slate-100">Атауын көшіру</button>
             </div>
             <div class="rounded-xl bg-slate-50 p-4">
-              <p class="text-xs font-semibold uppercase tracking-wide text-slate-500">Wi-Fi паролі</p>
+              <p id="wifiPasswordLabel" class="text-xs font-semibold uppercase tracking-wide text-slate-500">Wi-Fi паролі</p>
               <p id="wifiPasswordText" class="mt-1 break-all font-semibold"></p>
               <button id="copyWifiPassword" type="button" class="card-ring mt-3 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-semibold hover:bg-slate-100">Паролін көшіру</button>
             </div>
           </div>
           <p id="wifiCopyMessage" class="mt-3 min-h-5 text-center text-sm" role="status"></p>
           <div class="mt-4 flex flex-col items-center rounded-2xl bg-slate-50 p-4">
-            <p class="mb-3 text-sm font-semibold">Wi-Fi-ға қосылу үшін QR-кодты сканерлеңіз</p>
+            <p id="wifiQrInstruction" class="mb-3 text-sm font-semibold">Wi-Fi-ға қосылу үшін QR-кодты сканерлеңіз</p>
             <div id="wifiQr" class="grid min-h-[220px] min-w-[220px] place-items-center overflow-hidden rounded-xl bg-white p-2" aria-label="Қонақ Wi-Fi желісіне қосылу QR-коды"></div>
             <p id="wifiQrError" class="mt-2 text-center text-sm text-rose-600" role="status"></p>
           </div>
         </section>
       </div>
     </article>
-    <p class="mt-6 text-center text-xs text-slate-400">QR Визитка · Шағын бизнеске арналған онлайн парақша</p>
+    <p id="footerText" class="mt-6 text-center text-xs text-slate-400">QR Визитка · Шағын бизнеске арналған онлайн парақша</p>
   </main>
 
   <script type="module">
@@ -94,6 +95,140 @@
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
     const byId = (id) => document.getElementById(id);
+    const translations = {
+      kk: {
+        brand: "QR Визитка", loading: "Парақша жүктелуде…", inactiveTitle: "Парақша белсенді емес",
+        inactiveMessage: "Бұл визитка уақытша қолжетімсіз. Кейінірек қайта кіріп көріңіз.",
+        notFoundTitle: "Парақша табылмады", badId: "Сілтемеде жарамды парақша идентификаторы жоқ.",
+        loadError: "Деректерді жүктеу мүмкін болмады. Интернетті және Firebase баптауларын тексеріңіз.", language: "Тілді таңдау",
+        altLogo: "Бизнес логотипі", eyebrow: "ҚОШ КЕЛДІҢІЗ", kaspi: "Kaspi нөмірі",
+        whatsapp: "WhatsApp арқылы жазу", instagram: "Instagram парақшасы", twogis: "2GIS-тен табу",
+        telegram: "Telegram арқылы байланысу", kaspiCopied: "Kaspi нөмірі көшірілді.",
+        copyFailed: "Көшіру мүмкін болмады. Нөмірді қолмен көшіріңіз: ",
+        wifiTitle: "Қонақ Wi-Fi", wifiSsid: "Wi-Fi атауы (SSID)", wifiPassword: "Wi-Fi паролі",
+        copySsid: "Атауын көшіру", copyPassword: "Паролін көшіру", wifiInstruction: "Wi-Fi-ға қосылу үшін QR-кодты сканерлеңіз",
+        missing: "Көрсетілмеген", ssidCopied: "Wi-Fi атауы көшірілді.", passwordCopied: "Wi-Fi паролі көшірілді.",
+        ssidCopyFailed: "Атауды көшіру мүмкін болмады: ", passwordCopyFailed: "Парольді көшіру мүмкін болмады: ",
+        clipboardUnavailable: "Бұл браузерде мәтінді көшіру қолжетімсіз.",
+        qrError: "QR-код кітапханасы жүктелмеді. Интернет байланысын тексеріңіз.",
+        footer: "QR Визитка · Шағын бизнеске арналған онлайн парақша"
+      },
+      ru: {
+        brand: "QR Визитка", loading: "Страница загружается…", inactiveTitle: "Страница неактивна",
+        inactiveMessage: "Эта визитка временно недоступна. Попробуйте зайти позже.",
+        notFoundTitle: "Страница не найдена", badId: "В ссылке отсутствует корректный идентификатор страницы.",
+        loadError: "Не удалось загрузить данные. Проверьте интернет и настройки Firebase.", language: "Выбрать язык",
+        altLogo: "Логотип бизнеса", eyebrow: "ДОБРО ПОЖАЛОВАТЬ", kaspi: "Номер Kaspi",
+        whatsapp: "Написать в WhatsApp", instagram: "Страница Instagram", twogis: "Найти в 2GIS",
+        telegram: "Связаться в Telegram", kaspiCopied: "Номер Kaspi скопирован.",
+        copyFailed: "Не удалось скопировать. Скопируйте номер вручную: ",
+        wifiTitle: "Гостевой Wi-Fi", wifiSsid: "Название Wi-Fi (SSID)", wifiPassword: "Пароль Wi-Fi",
+        copySsid: "Скопировать название", copyPassword: "Скопировать пароль", wifiInstruction: "Отсканируйте QR-код, чтобы подключиться к Wi-Fi",
+        missing: "Не указано", ssidCopied: "Название Wi-Fi скопировано.", passwordCopied: "Пароль Wi-Fi скопирован.",
+        ssidCopyFailed: "Не удалось скопировать название: ", passwordCopyFailed: "Не удалось скопировать пароль: ",
+        clipboardUnavailable: "Копирование текста недоступно в этом браузере.",
+        qrError: "Не удалось загрузить библиотеку QR-кодов. Проверьте подключение к интернету.",
+        footer: "QR Визитка · Онлайн-страница для малого бизнеса"
+      },
+      en: {
+        brand: "QR Business Card", loading: "Loading page…", inactiveTitle: "Page is inactive",
+        inactiveMessage: "This business card is temporarily unavailable. Please try again later.",
+        notFoundTitle: "Page not found", badId: "The link does not contain a valid page ID.",
+        loadError: "Could not load the data. Check your internet connection and Firebase settings.", language: "Choose language",
+        altLogo: "Business logo", eyebrow: "WELCOME", kaspi: "Kaspi number",
+        whatsapp: "Message on WhatsApp", instagram: "Instagram page", twogis: "Find on 2GIS",
+        telegram: "Contact on Telegram", kaspiCopied: "Kaspi number copied.",
+        copyFailed: "Could not copy. Copy the number manually: ",
+        wifiTitle: "Guest Wi-Fi", wifiSsid: "Wi-Fi name (SSID)", wifiPassword: "Wi-Fi password",
+        copySsid: "Copy name", copyPassword: "Copy password", wifiInstruction: "Scan the QR code to connect to Wi-Fi",
+        missing: "Not provided", ssidCopied: "Wi-Fi name copied.", passwordCopied: "Wi-Fi password copied.",
+        ssidCopyFailed: "Could not copy the name: ", passwordCopyFailed: "Could not copy the password: ",
+        clipboardUnavailable: "Copying text is not available in this browser.",
+        qrError: "The QR code library did not load. Check your internet connection.",
+        footer: "QR Business Card · Online page for small businesses"
+      }
+    };
+    let activeLanguage = "kk";
+    let cardData = null;
+
+    function localizedText(language, baseKey, data = cardData) {
+      if (!data) return "";
+      if (language === "ru") return data[`${baseKey}_ru`] || data[baseKey] || "";
+      if (language === "en") return data[`${baseKey}_en`] || data[baseKey] || "";
+      return data[baseKey] || "";
+    }
+
+    function applyLanguage(language) {
+      activeLanguage = language;
+      const text = translations[language] || translations.kk;
+      document.documentElement.lang = language;
+      byId("brandName").textContent = text.brand;
+      byId("loadingMessage").textContent = text.loading;
+      byId("inactiveTitle").textContent = text.inactiveTitle;
+      byId("inactiveMessage").textContent = text.inactiveMessage;
+      byId("notFoundTitle").textContent = text.notFoundTitle;
+      byId("errorText").textContent = text.badId;
+      byId("businessMark").setAttribute("aria-label", text.altLogo);
+      byId("businessLogo").alt = text.altLogo;
+      byId("eyebrow").textContent = text.eyebrow;
+      byId("kaspiLabel").textContent = text.kaspi;
+      byId("whatsappLabel").textContent = text.whatsapp;
+      byId("instagramLabel").textContent = text.instagram;
+      byId("twogisLabel").textContent = text.twogis;
+      byId("telegramLabel").textContent = text.telegram;
+      byId("wifiTitle").textContent = text.wifiTitle;
+      byId("wifiSsidLabel").textContent = text.wifiSsid;
+      byId("wifiPasswordLabel").textContent = text.wifiPassword;
+      byId("copyWifiSsid").textContent = text.copySsid;
+      byId("copyWifiPassword").textContent = text.copyPassword;
+      byId("wifiQrInstruction").textContent = text.wifiInstruction;
+      byId("footerText").textContent = text.footer;
+      byId("languageSwitcher").setAttribute("aria-label", text.language);
+
+      if (cardData) {
+        byId("businessName").textContent = localizedText(language, "n") || "Бизнес парақшасы";
+        byId("description").textContent = localizedText(language, "d");
+        byId("tagline").textContent = localizedText(language, "tagline") || (language === "ru" ? "Мы рядом!" : language === "en" ? "We are everywhere!" : "Біз барлық жерде!");
+        byId("eyebrow").textContent = text.eyebrow;
+        byId("businessMark").textContent = (localizedText(language, "n") || "QR").trim().slice(0, 2).toLocaleUpperCase(language);
+        document.title = `${byId("businessName").textContent} — ${text.brand}`;
+      }
+
+      for (const button of byId("languageSwitcher").querySelectorAll("button")) {
+        const selected = button.dataset.language === language;
+        button.setAttribute("aria-pressed", String(selected));
+        button.className = selected
+          ? "rounded-lg bg-indigo-600 px-3 py-1.5 text-sm font-bold text-white"
+          : "rounded-lg border border-slate-300 px-3 py-1.5 text-sm font-semibold text-slate-700";
+      }
+    }
+
+    function configureLanguages(data) {
+      const supported = ["kk", "ru", "en"];
+      const storedLanguages = Array.isArray(data.langs) ? data.langs : ["kk"];
+      const languages = [...new Set(storedLanguages.filter((language) => supported.includes(language)))];
+      cardData.langs = languages.length ? languages : ["kk"];
+      const fallbackLanguage = cardData.langs.includes(data.defaultLang) ? data.defaultLang : cardData.langs[0];
+      const switcher = byId("languageSwitcher");
+      switcher.replaceChildren();
+      if (cardData.langs.length > 1) {
+        switcher.classList.remove("hidden");
+        switcher.classList.add("flex");
+        for (const language of cardData.langs) {
+          const button = document.createElement("button");
+          button.type = "button";
+          button.dataset.language = language;
+          button.textContent = language.toUpperCase();
+          button.setAttribute("aria-label", translations[language].language);
+          button.addEventListener("click", () => applyLanguage(language));
+          switcher.append(button);
+        }
+      } else {
+        switcher.classList.add("hidden");
+        switcher.classList.remove("flex");
+      }
+      applyLanguage(fallbackLanguage);
+    }
 
     function reveal(sectionId) {
       byId("loading").classList.add("hidden");
@@ -155,7 +290,7 @@
       } finally {
         field.remove();
       }
-      if (!copied) throw new Error("Бұл браузерде мәтінді көшіру қолжетімсіз.");
+      if (!copied) throw new Error(translations[activeLanguage].clipboardUnavailable);
     }
 
     function escapeWifiValue(value) {
@@ -164,8 +299,8 @@
 
     const params = new URLSearchParams(window.location.search);
     const uid = params.get("id");
+    applyLanguage("kk");
     if (!uid || uid.length > 128 || !/^[A-Za-z0-9_-]+$/.test(uid)) {
-      byId("errorText").textContent = "Сілтемеде жарамды парақша идентификаторы жоқ.";
       reveal("notFound");
     } else {
       try {
@@ -174,16 +309,14 @@
           reveal("notFound");
         } else {
           const data = snapshot.data();
+          cardData = data;
+          configureLanguages(data);
           if (data.active !== true) {
             reveal("inactive");
           } else {
             const color = data.c === "emerald" ? "#059669" : "#2563eb";
             document.documentElement.style.setProperty("--accent", color);
-            byId("businessName").textContent = data.n || "Бизнес парақшасы";
-            byId("description").textContent = data.d || "";
-            byId("tagline").textContent = data.tagline || "Біз барлық жерде!";
-            byId("eyebrow").textContent = data.n ? "ҚОШ КЕЛДІҢІЗ" : "БИЗНЕС ВИЗИТКАСЫ";
-            byId("businessMark").textContent = (data.n || "QR").trim().slice(0, 2).toLocaleUpperCase("kk");
+            applyLanguage(activeLanguage);
             if (typeof data.logo === "string" && data.logo) {
               try {
                 const logoUrl = new URL(data.logo);
@@ -209,10 +342,10 @@
               byId("copyKaspi").addEventListener("click", async () => {
                 try {
                   await navigator.clipboard.writeText(data.k);
-                  byId("copyMessage").textContent = "Kaspi нөмірі көшірілді.";
+                  byId("copyMessage").textContent = translations[activeLanguage].kaspiCopied;
                 } catch (error) {
                   console.error("Нөмірді көшіру мүмкін болмады.", error);
-                  byId("copyMessage").textContent = "Көшіру мүмкін болмады. Нөмірді қолмен көшіріңіз: " + data.k;
+                  byId("copyMessage").textContent = translations[activeLanguage].copyFailed + data.k;
                   byId("copyMessage").classList.replace("text-emerald-700", "text-rose-600");
                 }
               });
@@ -228,8 +361,8 @@
             const wifiPassword = typeof data.wp === "string" ? data.wp : "";
             if (wifiSsid || wifiPassword) {
               byId("wifiSection").classList.remove("hidden");
-              byId("wifiSsidText").textContent = wifiSsid || "Көрсетілмеген";
-              byId("wifiPasswordText").textContent = wifiPassword || "Көрсетілмеген";
+              byId("wifiSsidText").textContent = wifiSsid || translations[activeLanguage].missing;
+              byId("wifiPasswordText").textContent = wifiPassword || translations[activeLanguage].missing;
               byId("copyWifiSsid").disabled = !wifiSsid;
               byId("copyWifiPassword").disabled = !wifiPassword;
               byId("copyWifiSsid").classList.toggle("opacity-50", !wifiSsid);
@@ -238,22 +371,22 @@
               byId("copyWifiSsid").addEventListener("click", async () => {
                 try {
                   await copyText(wifiSsid);
-                  byId("wifiCopyMessage").textContent = "Wi-Fi атауы көшірілді.";
+                  byId("wifiCopyMessage").textContent = translations[activeLanguage].ssidCopied;
                   byId("wifiCopyMessage").className = "mt-3 min-h-5 text-center text-sm text-emerald-700";
                 } catch (error) {
                   console.error("Wi-Fi атауын көшіру қатесі.", error);
-                  byId("wifiCopyMessage").textContent = `Атауды көшіру мүмкін болмады: ${error.message}`;
+                  byId("wifiCopyMessage").textContent = translations[activeLanguage].ssidCopyFailed + error.message;
                   byId("wifiCopyMessage").className = "mt-3 min-h-5 text-center text-sm text-rose-600";
                 }
               });
               byId("copyWifiPassword").addEventListener("click", async () => {
                 try {
                   await copyText(wifiPassword);
-                  byId("wifiCopyMessage").textContent = "Wi-Fi паролі көшірілді.";
+                  byId("wifiCopyMessage").textContent = translations[activeLanguage].passwordCopied;
                   byId("wifiCopyMessage").className = "mt-3 min-h-5 text-center text-sm text-emerald-700";
                 } catch (error) {
                   console.error("Wi-Fi паролін көшіру қатесі.", error);
-                  byId("wifiCopyMessage").textContent = `Парольді көшіру мүмкін болмады: ${error.message}`;
+                  byId("wifiCopyMessage").textContent = translations[activeLanguage].passwordCopyFailed + error.message;
                   byId("wifiCopyMessage").className = "mt-3 min-h-5 text-center text-sm text-rose-600";
                 }
               });
@@ -270,16 +403,15 @@
                   correctLevel: QRCode.CorrectLevel.H
                 });
               } else {
-                byId("wifiQrError").textContent = "QR-код кітапханасы жүктелмеді. Интернет байланысын тексеріңіз.";
+                byId("wifiQrError").textContent = translations[activeLanguage].qrError;
               }
             }
-            document.title = `${data.n || "Визитка"} — QR Визитка`;
             reveal("businessCard");
           }
         }
       } catch (error) {
         console.error("Firestore парақшасын оқу қатесі.", error);
-        byId("errorText").textContent = "Деректерді жүктеу мүмкін болмады. Интернетті және Firebase баптауларын тексеріңіз.";
+        byId("errorText").textContent = translations[activeLanguage].loadError;
         reveal("notFound");
       }
     }

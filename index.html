@@ -68,6 +68,16 @@
             <label class="sm:col-span-2"><span class="mb-1.5 block text-sm font-semibold">Telegram сілтемесі немесе username</span><input id="telegram" type="text" maxlength="200" autocomplete="off" class="w-full rounded-xl border border-slate-300 px-4 py-3 outline-none focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100" placeholder="@username немесе https://t.me/username"></label>
             <label class="sm:col-span-2"><span class="mb-1.5 block text-sm font-semibold">Бренд логотипінің HTTPS сілтемесі</span><input id="logo" type="url" maxlength="1000" inputmode="url" autocomplete="url" class="w-full rounded-xl border border-slate-300 px-4 py-3 outline-none focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100" placeholder="https://example.com/logo.png"></label>
             <label class="sm:col-span-2"><span class="mb-1.5 block text-sm font-semibold">Қысқа ұран</span><input id="tagline" maxlength="100" class="w-full rounded-xl border border-slate-300 px-4 py-3 outline-none focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100" placeholder="Біз барлық жерде!"></label>
+            <fieldset class="sm:col-span-2 rounded-xl border border-slate-300 p-4">
+              <legend class="px-1 text-sm font-semibold">Визитка тілдері (кемінде біреуін таңдаңыз)</legend>
+              <div class="mt-2 flex flex-wrap gap-x-5 gap-y-2 text-sm">
+                <label class="flex items-center gap-2"><input id="langKk" type="checkbox" value="kk" checked class="h-4 w-4 accent-indigo-600"> Қазақша</label>
+                <label class="flex items-center gap-2"><input id="langRu" type="checkbox" value="ru" class="h-4 w-4 accent-indigo-600"> Русский</label>
+                <label class="flex items-center gap-2"><input id="langEn" type="checkbox" value="en" class="h-4 w-4 accent-indigo-600"> English</label>
+              </div>
+              <label class="mt-4 block"><span class="mb-1.5 block text-sm font-semibold">Әдепкі тіл</span><select id="defaultLang" class="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 outline-none focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100"><option value="kk">Қазақша</option><option value="ru">Русский</option><option value="en">English</option></select></label>
+              <p id="languageMessage" class="mt-2 text-sm text-rose-600" role="status"></p>
+            </fieldset>
             <label><span class="mb-1.5 block text-sm font-semibold">Қонақ Wi-Fi атауы (SSID)</span><input id="wifiSsid" maxlength="32" autocomplete="off" class="w-full rounded-xl border border-slate-300 px-4 py-3 outline-none focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100" placeholder="Мысалы: Cafe Guest"></label>
             <label><span class="mb-1.5 block text-sm font-semibold">Қонақ Wi-Fi паролі</span><input id="wifiPassword" type="text" maxlength="63" autocomplete="off" class="w-full rounded-xl border border-slate-300 px-4 py-3 outline-none focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100" placeholder="Wi-Fi желісінің паролі"></label>
             <label class="sm:col-span-2"><span class="mb-1.5 block text-sm font-semibold">Тақырып түсі</span><select id="themeColor" class="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 outline-none focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100"><option value="blue">Көк</option><option value="emerald">Жасыл</option></select></label>
@@ -249,9 +259,22 @@
       byId("telegram").value = data.t || "";
       byId("logo").value = data.logo || "";
       byId("tagline").value = data.tagline || "Біз барлық жерде!";
+      const languages = Array.isArray(data.langs) && data.langs.length
+        ? [...new Set(data.langs.filter((language) => ["kk", "ru", "en"].includes(language)))]
+        : ["kk"];
+      byId("langKk").checked = languages.includes("kk");
+      byId("langRu").checked = languages.includes("ru");
+      byId("langEn").checked = languages.includes("en");
+      if (!byId("langKk").checked && !byId("langRu").checked && !byId("langEn").checked) byId("langKk").checked = true;
+      const enabledLanguages = getSelectedLanguages();
+      byId("defaultLang").value = enabledLanguages.includes(data.defaultLang) ? data.defaultLang : enabledLanguages[0];
       byId("wifiSsid").value = data.ws || "";
       byId("wifiPassword").value = data.wp || "";
       byId("themeColor").value = data.c === "emerald" ? "emerald" : "blue";
+    }
+
+    function getSelectedLanguages() {
+      return ["kk", "ru", "en"].filter((language) => byId(`lang${language[0].toUpperCase()}${language.slice(1)}`).checked);
     }
 
     function validOptionalUrl(value, label) {
@@ -405,7 +428,17 @@
       const button = byId("saveButton");
       button.disabled = true;
       message.textContent = "";
+      byId("languageMessage").textContent = "";
       try {
+        const langs = getSelectedLanguages();
+        if (!langs.length) {
+          byId("languageMessage").textContent = "Кемінде бір тілді таңдаңыз.";
+          throw new Error("Кемінде бір тілді таңдаңыз.");
+        }
+        if (!langs.includes(byId("defaultLang").value)) {
+          byId("languageMessage").textContent = "Әдепкі тіл қосулы тілдердің бірі болуы керек.";
+          throw new Error("Әдепкі тіл қосулы тілдердің бірі болуы керек.");
+        }
         const profile = {
           uid: signedInUser.uid,
           n: byId("businessName").value.trim(),
@@ -417,6 +450,8 @@
           t: normalizeTelegramLink(byId("telegram").value),
           logo: validOptionalHttpsUrl(byId("logo").value.trim(), "Логотип"),
           tagline: byId("tagline").value.trim() || "Біз барлық жерде!",
+          langs,
+          defaultLang: byId("defaultLang").value,
           ws: byId("wifiSsid").value.trim(),
           wp: byId("wifiPassword").value,
           c: byId("themeColor").value
