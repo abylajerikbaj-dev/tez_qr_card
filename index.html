@@ -714,6 +714,25 @@
       context.imageSmoothingEnabled = false;
       context.drawImage(qrCanvas, qrBoxX + qrInset, qrBoxY + qrInset, qrBoxSize - qrInset * 2, qrBoxSize - qrInset * 2);
       context.imageSmoothingEnabled = true;
+      if (logoImage) {
+        const qrCenterX = width / 2;
+        const qrCenterY = qrBoxY + qrBoxSize / 2;
+        const logoSize = (qrBoxSize - qrInset * 2) * 0.2;
+        const backgroundRadius = logoSize * 0.68;
+        context.save();
+        context.fillStyle = "#ffffff";
+        context.strokeStyle = gold;
+        context.lineWidth = 3;
+        context.beginPath();
+        context.arc(qrCenterX, qrCenterY, backgroundRadius, 0, Math.PI * 2);
+        context.fill();
+        context.stroke();
+        context.beginPath();
+        context.arc(qrCenterX, qrCenterY, logoSize / 2, 0, Math.PI * 2);
+        context.clip();
+        context.drawImage(logoImage, qrCenterX - logoSize / 2, qrCenterY - logoSize / 2, logoSize, logoSize);
+        context.restore();
+      }
 
       const badges = getContactBadges(profile);
       const rows = Math.max(1, Math.ceil(badges.length / 3));
