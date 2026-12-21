@@ -58,7 +58,7 @@
         <div id="heroVisual" class="hero-visual">
           <div id="bannerBackdrop" class="banner-fallback relative -mx-6 -mt-6 h-56 overflow-hidden sm:-mx-8 sm:-mt-8 sm:h-64">
             <img id="bannerImage" class="absolute inset-0 hidden h-full w-full object-cover" alt="">
-            <div class="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-black/10"></div>
+            <div id="bannerShade" class="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-black/10"></div>
           </div>
           <div class="relative -mt-12 flex justify-center">
             <div class="card-tint relative grid h-24 w-24 place-items-center overflow-hidden rounded-full border-4 border-white text-3xl font-black shadow-lg card-text">
@@ -286,11 +286,14 @@
     function setSecureImage(element, value, onLoad, onError) {
       if (typeof value !== "string" || !value) return;
       try {
-        const url = new URL(value);
-        if (url.protocol !== "https:" || url.username || url.password) return;
+        if (!/^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/]+={0,2}$/.test(value)) {
+          const url = new URL(value);
+          if (url.protocol !== "https:" || url.username || url.password) return;
+          value = url.href;
+        }
         element.addEventListener("load", () => onLoad?.(), { once: true });
         element.addEventListener("error", () => onError?.(), { once: true });
-        element.src = url.href;
+        element.src = value;
       } catch (error) {
         console.warn("Жарамсыз сурет сілтемесі көрсетілмеді.", error);
       }
@@ -314,8 +317,10 @@
 
       setSecureImage(byId("bannerImage"), data.banner, () => {
         byId("bannerImage").classList.remove("hidden");
+        byId("bannerShade").classList.add("hidden");
       }, () => {
         byId("bannerImage").classList.add("hidden");
+        byId("bannerShade").classList.remove("hidden");
       });
     }
 
