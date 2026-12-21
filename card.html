@@ -80,7 +80,7 @@
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import { getFirestore, doc, getDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+    import { getFirestore, doc, getDoc, setDoc, increment } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
     // index.html файлындағы Firebase конфигурациясымен дәл бірдей мәндерді енгізіңіз.
     const firebaseConfig = {
@@ -297,6 +297,31 @@
       return String(value).replace(/[\r\n]/g, "").replace(/[\\;,:"]/g, "\\$&");
     }
 
+    async function recordDailyView(uid) {
+      if (cardData?.statsEnabled !== true) return;
+      const dateKey = new Date().toISOString().slice(0, 10);
+      const sessionKey = `qr-card-viewed:${uid}:${dateKey}`;
+      try {
+        if (sessionStorage.getItem(sessionKey)) return;
+        sessionStorage.setItem(sessionKey, "1");
+      } catch (error) {
+        console.warn("Қаралым есептелмеді: sessionStorage қолжетімсіз.", error);
+        return;
+      }
+
+      try {
+        await setDoc(
+          doc(db, "cards", uid, "daily_stats", dateKey),
+          { views: increment(1) },
+          { merge: true }
+        );
+      } catch (error) {
+        try { sessionStorage.removeItem(sessionKey); }
+        catch (storageError) { console.warn("Қаралым сессиясының белгісін тазалау мүмкін болмады.", storageError); }
+        console.error("Күндік қаралымды сақтау мүмкін болмады.", error);
+      }
+    }
+
     const params = new URLSearchParams(window.location.search);
     const uid = params.get("id");
     applyLanguage("kk");
@@ -314,6 +339,7 @@
           if (data.active !== true) {
             reveal("inactive");
           } else {
+            if (data.statsEnabled === true) void recordDailyView(uid);
             const color = data.c === "emerald" ? "#059669" : "#2563eb";
             document.documentElement.style.setProperty("--accent", color);
             applyLanguage(activeLanguage);
