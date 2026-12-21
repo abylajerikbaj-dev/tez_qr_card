@@ -9,9 +9,12 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <style>
     body { font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
-    .card-accent { background: var(--accent, #4f46e5); }
-    .card-text { color: var(--accent, #4f46e5); }
-    .card-ring:focus { outline: 3px solid color-mix(in srgb, var(--accent, #4f46e5) 25%, white); outline-offset: 2px; }
+    .card-accent { background: var(--accent, #2563eb); }
+    .card-text { color: var(--accent, #2563eb); }
+    .card-ring:focus { outline: 3px solid color-mix(in srgb, var(--accent, #2563eb) 25%, white); outline-offset: 2px; }
+    .card-button { background: var(--accent, #2563eb); }
+    .card-gradient { background: linear-gradient(135deg, var(--accent, #2563eb), var(--accent-dark, #1d4ed8)); }
+    .card-tint { background: color-mix(in srgb, var(--accent, #2563eb) 10%, white); }
   </style>
 </head>
 <body class="min-h-screen bg-slate-50 text-slate-900">
@@ -35,15 +38,15 @@
     </section>
     <div id="languageSwitcher" class="mb-3 hidden justify-end gap-2" aria-label="Тілді таңдау"></div>
     <article id="businessCard" class="hidden overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-xl shadow-slate-200/70">
-      <div class="card-accent h-2.5"></div>
+      <div class="card-gradient h-2.5"></div>
       <div class="p-6 sm:p-8">
-        <div class="relative flex h-16 w-16 items-center justify-center overflow-hidden rounded-2xl bg-indigo-50 text-2xl font-black card-text"><span id="businessMark">QR</span><img id="businessLogo" class="absolute inset-0 hidden h-full w-full object-cover" alt="Бизнес логотипі"></div>
+        <div class="card-tint relative flex h-16 w-16 items-center justify-center overflow-hidden rounded-2xl text-2xl font-black card-text"><span id="businessMark">QR</span><img id="businessLogo" class="absolute inset-0 hidden h-full w-full object-cover" alt="Бизнес логотипі"></div>
         <p id="eyebrow" class="mt-6 text-xs font-bold uppercase tracking-[.18em] card-text">БИЗНЕС ВИЗИТКАСЫ</p>
         <h1 id="businessName" class="mt-2 break-words text-3xl font-black leading-tight tracking-tight sm:text-4xl"></h1>
         <p id="description" class="mt-3 whitespace-pre-line break-words leading-7 text-slate-600"></p>
         <p id="tagline" class="mt-2 whitespace-pre-line break-words font-semibold card-text"></p>
         <div class="mt-7 space-y-3">
-          <button id="copyKaspi" type="button" class="card-accent card-ring hidden min-h-12 w-full rounded-xl px-4 py-3 text-left font-semibold text-white transition hover:opacity-90">
+          <button id="copyKaspi" type="button" class="card-gradient card-ring hidden min-h-12 w-full rounded-xl px-4 py-3 text-left font-semibold text-white transition hover:opacity-90">
             <span class="flex items-center justify-between gap-3"><span id="kaspiLabel">Kaspi нөмірі</span><span id="kaspiNumber" class="break-all text-right text-sm font-medium"></span></span>
           </button>
           <a id="whatsappLink" class="card-ring hidden min-h-12 w-full items-center justify-between rounded-xl border border-slate-200 px-4 py-3 font-semibold transition hover:bg-slate-50" target="_blank" rel="noopener"><span id="whatsappLabel">WhatsApp арқылы жазу</span><span aria-hidden="true" class="text-lg">↗</span></a>
@@ -314,8 +317,20 @@
           if (data.active !== true) {
             reveal("inactive");
           } else {
-            const color = data.c === "emerald" ? "#059669" : "#2563eb";
-            document.documentElement.style.setProperty("--accent", color);
+            const themes = {
+              blue: { accent: "#2563eb", dark: "#1d4ed8" },
+              emerald: { accent: "#059669", dark: "#047857" },
+              slate: { accent: "#475569", dark: "#334155" },
+              red: { accent: "#dc2626", dark: "#b91c1c" },
+              orange: { accent: "#ea580c", dark: "#c2410c" },
+              amber: { accent: "#d97706", dark: "#b45309" },
+              indigo: { accent: "#4f46e5", dark: "#4338ca" },
+              rose: { accent: "#e11d48", dark: "#be123c" },
+              teal: { accent: "#0d9488", dark: "#0f766e" }
+            };
+            const theme = themes[data.c] || themes.blue;
+            document.documentElement.style.setProperty("--accent", theme.accent);
+            document.documentElement.style.setProperty("--accent-dark", theme.dark);
             applyLanguage(activeLanguage);
             if (typeof data.logo === "string" && data.logo) {
               try {

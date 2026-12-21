@@ -80,7 +80,11 @@
             </fieldset>
             <label><span class="mb-1.5 block text-sm font-semibold">Қонақ Wi-Fi атауы (SSID)</span><input id="wifiSsid" maxlength="32" autocomplete="off" class="w-full rounded-xl border border-slate-300 px-4 py-3 outline-none focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100" placeholder="Мысалы: Cafe Guest"></label>
             <label><span class="mb-1.5 block text-sm font-semibold">Қонақ Wi-Fi паролі</span><input id="wifiPassword" type="text" maxlength="63" autocomplete="off" class="w-full rounded-xl border border-slate-300 px-4 py-3 outline-none focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100" placeholder="Wi-Fi желісінің паролі"></label>
-            <label class="sm:col-span-2"><span class="mb-1.5 block text-sm font-semibold">Тақырып түсі</span><select id="themeColor" class="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 outline-none focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100"><option value="blue">Көк</option><option value="emerald">Жасыл</option></select></label>
+            <label class="sm:col-span-2"><span class="mb-1.5 block text-sm font-semibold">Тақырыптық түсі</span><select id="themeColor" class="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 outline-none focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100">
+              <option value="blue">Көк</option><option value="emerald">Жасыл</option><option value="slate">Қара / графит</option>
+              <option value="red">Қызыл</option><option value="orange">Қызғылт сары</option><option value="amber">Алтын / сары</option>
+              <option value="indigo">Күлгін</option><option value="rose">Қызғылт</option><option value="teal">Бирюза</option>
+            </select></label>
           </div>
           <button id="saveButton" type="submit" class="mt-5 min-h-12 w-full rounded-xl bg-indigo-600 px-4 py-3 font-semibold text-white transition hover:bg-indigo-700 disabled:opacity-60">Өзгерістерді сақтау</button>
           <p id="saveMessage" class="mt-3 min-h-5 text-sm" role="status"></p>
@@ -270,7 +274,7 @@
       byId("defaultLang").value = enabledLanguages.includes(data.defaultLang) ? data.defaultLang : enabledLanguages[0];
       byId("wifiSsid").value = data.ws || "";
       byId("wifiPassword").value = data.wp || "";
-      byId("themeColor").value = data.c === "emerald" ? "emerald" : "blue";
+      byId("themeColor").value = ["blue", "emerald", "slate", "red", "orange", "amber", "indigo", "rose", "teal"].includes(data.c) ? data.c : "blue";
     }
 
     function getSelectedLanguages() {
@@ -557,7 +561,18 @@
       const width = canvas.width;
       const height = canvas.height;
       const gold = "#d8b66a";
-      const background = profile.c === "emerald" ? "#063d32" : "#102f55";
+      const posterColors = {
+        blue: "#102f55",
+        emerald: "#063d32",
+        slate: "#252a32",
+        red: "#641f2b",
+        orange: "#713516",
+        amber: "#5b4310",
+        indigo: "#30245f",
+        rose: "#682b48",
+        teal: "#084c4b"
+      };
+      const background = posterColors[profile.c] || posterColors.blue;
 
       context.fillStyle = background;
       context.fillRect(0, 0, width, height);
