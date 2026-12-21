@@ -6,6 +6,7 @@
   <meta name="theme-color" content="#4f46e5">
   <title>Онлайн визитка</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <style>
     body { font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
     .card-accent { background: var(--accent, #4f46e5); }
@@ -48,6 +49,27 @@
           <a id="twogisLink" class="card-ring hidden min-h-12 w-full items-center justify-between rounded-xl border border-slate-200 px-4 py-3 font-semibold transition hover:bg-slate-50" target="_blank" rel="noopener"><span>2GIS-тен табу</span><span aria-hidden="true" class="text-lg">↗</span></a>
         </div>
         <p id="copyMessage" class="mt-3 min-h-5 text-center text-sm text-emerald-700" role="status"></p>
+        <section id="wifiSection" class="mt-7 hidden border-t border-slate-100 pt-6">
+          <h2 class="text-xl font-bold">Қонақ Wi-Fi</h2>
+          <div class="mt-4 space-y-3">
+            <div class="rounded-xl bg-slate-50 p-4">
+              <p class="text-xs font-semibold uppercase tracking-wide text-slate-500">Wi-Fi атауы (SSID)</p>
+              <p id="wifiSsidText" class="mt-1 break-all font-semibold"></p>
+              <button id="copyWifiSsid" type="button" class="card-ring mt-3 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-semibold hover:bg-slate-100">Атауын көшіру</button>
+            </div>
+            <div class="rounded-xl bg-slate-50 p-4">
+              <p class="text-xs font-semibold uppercase tracking-wide text-slate-500">Wi-Fi паролі</p>
+              <p id="wifiPasswordText" class="mt-1 break-all font-semibold"></p>
+              <button id="copyWifiPassword" type="button" class="card-ring mt-3 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-semibold hover:bg-slate-100">Паролін көшіру</button>
+            </div>
+          </div>
+          <p id="wifiCopyMessage" class="mt-3 min-h-5 text-center text-sm" role="status"></p>
+          <div class="mt-4 flex flex-col items-center rounded-2xl bg-slate-50 p-4">
+            <p class="mb-3 text-sm font-semibold">Wi-Fi-ға қосылу үшін QR-кодты сканерлеңіз</p>
+            <div id="wifiQr" class="grid min-h-[220px] min-w-[220px] place-items-center overflow-hidden rounded-xl bg-white p-2" aria-label="Қонақ Wi-Fi желісіне қосылу QR-коды"></div>
+            <p id="wifiQrError" class="mt-2 text-center text-sm text-rose-600" role="status"></p>
+          </div>
+        </section>
       </div>
     </article>
     <p class="mt-6 text-center text-xs text-slate-400">QR Визитка · Шағын бизнеске арналған онлайн парақша</p>
@@ -87,6 +109,36 @@
       } catch (error) {
         console.warn("Жарамсыз сыртқы сілтеме көрсетілмеді.", error);
       }
+    }
+
+    async function copyText(value) {
+      if (navigator.clipboard?.writeText) {
+        try {
+          await navigator.clipboard.writeText(value);
+          return;
+        } catch (error) {
+          console.warn("Clipboard API қолданылмады, балама көшіру әдісі іске қосылады.", error);
+        }
+      }
+
+      const field = document.createElement("textarea");
+      field.value = value;
+      field.setAttribute("readonly", "");
+      field.style.position = "fixed";
+      field.style.opacity = "0";
+      document.body.append(field);
+      let copied = false;
+      try {
+        field.select();
+        copied = document.execCommand("copy");
+      } finally {
+        field.remove();
+      }
+      if (!copied) throw new Error("Бұл браузерде мәтінді көшіру қолжетімсіз.");
+    }
+
+    function escapeWifiValue(value) {
+      return String(value).replace(/[\r\n]/g, "").replace(/[\\;,:"]/g, "\\$&");
     }
 
     const params = new URLSearchParams(window.location.search);
@@ -130,6 +182,55 @@
             }
             setSafeLink(byId("instagramLink"), data.i);
             setSafeLink(byId("twogisLink"), data.g);
+            const wifiSsid = typeof data.ws === "string" ? data.ws : "";
+            const wifiPassword = typeof data.wp === "string" ? data.wp : "";
+            if (wifiSsid || wifiPassword) {
+              byId("wifiSection").classList.remove("hidden");
+              byId("wifiSsidText").textContent = wifiSsid || "Көрсетілмеген";
+              byId("wifiPasswordText").textContent = wifiPassword || "Көрсетілмеген";
+              byId("copyWifiSsid").disabled = !wifiSsid;
+              byId("copyWifiPassword").disabled = !wifiPassword;
+              byId("copyWifiSsid").classList.toggle("opacity-50", !wifiSsid);
+              byId("copyWifiPassword").classList.toggle("opacity-50", !wifiPassword);
+
+              byId("copyWifiSsid").addEventListener("click", async () => {
+                try {
+                  await copyText(wifiSsid);
+                  byId("wifiCopyMessage").textContent = "Wi-Fi атауы көшірілді.";
+                  byId("wifiCopyMessage").className = "mt-3 min-h-5 text-center text-sm text-emerald-700";
+                } catch (error) {
+                  console.error("Wi-Fi атауын көшіру қатесі.", error);
+                  byId("wifiCopyMessage").textContent = `Атауды көшіру мүмкін болмады: ${error.message}`;
+                  byId("wifiCopyMessage").className = "mt-3 min-h-5 text-center text-sm text-rose-600";
+                }
+              });
+              byId("copyWifiPassword").addEventListener("click", async () => {
+                try {
+                  await copyText(wifiPassword);
+                  byId("wifiCopyMessage").textContent = "Wi-Fi паролі көшірілді.";
+                  byId("wifiCopyMessage").className = "mt-3 min-h-5 text-center text-sm text-emerald-700";
+                } catch (error) {
+                  console.error("Wi-Fi паролін көшіру қатесі.", error);
+                  byId("wifiCopyMessage").textContent = `Парольді көшіру мүмкін болмады: ${error.message}`;
+                  byId("wifiCopyMessage").className = "mt-3 min-h-5 text-center text-sm text-rose-600";
+                }
+              });
+
+              const qrElement = byId("wifiQr");
+              if (typeof window.QRCode === "function") {
+                const payload = `WIFI:T:WPA;S:${escapeWifiValue(wifiSsid)};P:${escapeWifiValue(wifiPassword)};;`;
+                new QRCode(qrElement, {
+                  text: payload,
+                  width: 220,
+                  height: 220,
+                  colorDark: "#0f172a",
+                  colorLight: "#ffffff",
+                  correctLevel: QRCode.CorrectLevel.H
+                });
+              } else {
+                byId("wifiQrError").textContent = "QR-код кітапханасы жүктелмеді. Интернет байланысын тексеріңіз.";
+              }
+            }
             document.title = `${data.n || "Визитка"} — QR Визитка`;
             reveal("businessCard");
           }

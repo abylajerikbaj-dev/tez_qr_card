@@ -65,6 +65,8 @@
             <label><span class="mb-1.5 block text-sm font-semibold">WhatsApp нөмірі *</span><input id="whatsapp" required inputmode="tel" maxlength="30" autocomplete="tel" class="w-full rounded-xl border border-slate-300 px-4 py-3 outline-none focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100" placeholder="+7 7XX XXX XX XX"></label>
             <label><span class="mb-1.5 block text-sm font-semibold">Instagram сілтемесі</span><input id="instagram" type="url" maxlength="300" class="w-full rounded-xl border border-slate-300 px-4 py-3 outline-none focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100" placeholder="https://instagram.com/атауы"></label>
             <label><span class="mb-1.5 block text-sm font-semibold">2GIS сілтемесі</span><input id="twogis" type="url" maxlength="500" class="w-full rounded-xl border border-slate-300 px-4 py-3 outline-none focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100" placeholder="https://2gis.kz/..."></label>
+            <label><span class="mb-1.5 block text-sm font-semibold">Қонақ Wi-Fi атауы (SSID)</span><input id="wifiSsid" maxlength="32" autocomplete="off" class="w-full rounded-xl border border-slate-300 px-4 py-3 outline-none focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100" placeholder="Мысалы: Cafe Guest"></label>
+            <label><span class="mb-1.5 block text-sm font-semibold">Қонақ Wi-Fi паролі</span><input id="wifiPassword" type="text" maxlength="63" autocomplete="off" class="w-full rounded-xl border border-slate-300 px-4 py-3 outline-none focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100" placeholder="Wi-Fi желісінің паролі"></label>
             <label class="sm:col-span-2"><span class="mb-1.5 block text-sm font-semibold">Тақырып түсі</span><select id="themeColor" class="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 outline-none focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100"><option value="blue">Көк</option><option value="emerald">Жасыл</option></select></label>
           </div>
           <button id="saveButton" type="submit" class="mt-5 min-h-12 w-full rounded-xl bg-indigo-600 px-4 py-3 font-semibold text-white transition hover:bg-indigo-700 disabled:opacity-60">Өзгерістерді сақтау</button>
@@ -207,6 +209,8 @@
       byId("whatsapp").value = data.w || "";
       byId("instagram").value = data.i || "";
       byId("twogis").value = data.g || "";
+      byId("wifiSsid").value = data.ws || "";
+      byId("wifiPassword").value = data.wp || "";
       byId("themeColor").value = data.c === "emerald" ? "emerald" : "blue";
     }
 
@@ -333,6 +337,8 @@
           w: byId("whatsapp").value.trim(),
           i: validOptionalUrl(byId("instagram").value.trim(), "Instagram"),
           g: validOptionalUrl(byId("twogis").value.trim(), "2GIS"),
+          ws: byId("wifiSsid").value.trim(),
+          wp: byId("wifiPassword").value,
           c: byId("themeColor").value
         };
         if (!profile.n) throw new Error("Бизнес атауын енгізіңіз.");
