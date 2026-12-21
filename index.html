@@ -66,6 +66,8 @@
             <label><span class="mb-1.5 block text-sm font-semibold">Instagram сілтемесі</span><input id="instagram" type="url" maxlength="300" class="w-full rounded-xl border border-slate-300 px-4 py-3 outline-none focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100" placeholder="https://instagram.com/атауы"></label>
             <label><span class="mb-1.5 block text-sm font-semibold">2GIS сілтемесі</span><input id="twogis" type="url" maxlength="500" class="w-full rounded-xl border border-slate-300 px-4 py-3 outline-none focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100" placeholder="https://2gis.kz/..."></label>
             <label class="sm:col-span-2"><span class="mb-1.5 block text-sm font-semibold">Telegram сілтемесі немесе username</span><input id="telegram" type="text" maxlength="200" autocomplete="off" class="w-full rounded-xl border border-slate-300 px-4 py-3 outline-none focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100" placeholder="@username немесе https://t.me/username"></label>
+            <label class="sm:col-span-2"><span class="mb-1.5 block text-sm font-semibold">Бренд логотипінің HTTPS сілтемесі</span><input id="logo" type="url" maxlength="1000" inputmode="url" autocomplete="url" class="w-full rounded-xl border border-slate-300 px-4 py-3 outline-none focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100" placeholder="https://example.com/logo.png"></label>
+            <label class="sm:col-span-2"><span class="mb-1.5 block text-sm font-semibold">Қысқа ұран</span><input id="tagline" maxlength="100" class="w-full rounded-xl border border-slate-300 px-4 py-3 outline-none focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100" placeholder="Біз барлық жерде!"></label>
             <label><span class="mb-1.5 block text-sm font-semibold">Қонақ Wi-Fi атауы (SSID)</span><input id="wifiSsid" maxlength="32" autocomplete="off" class="w-full rounded-xl border border-slate-300 px-4 py-3 outline-none focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100" placeholder="Мысалы: Cafe Guest"></label>
             <label><span class="mb-1.5 block text-sm font-semibold">Қонақ Wi-Fi паролі</span><input id="wifiPassword" type="text" maxlength="63" autocomplete="off" class="w-full rounded-xl border border-slate-300 px-4 py-3 outline-none focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100" placeholder="Wi-Fi желісінің паролі"></label>
             <label class="sm:col-span-2"><span class="mb-1.5 block text-sm font-semibold">Тақырып түсі</span><select id="themeColor" class="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 outline-none focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100"><option value="blue">Көк</option><option value="emerald">Жасыл</option></select></label>
@@ -85,7 +87,8 @@
               <a id="cardLink" class="mt-2 block break-all rounded-xl bg-slate-50 p-3 text-sm text-indigo-700 underline decoration-indigo-200 underline-offset-2" target="_blank" rel="noopener"></a>
               <div class="mt-4 flex flex-col items-center rounded-2xl bg-slate-50 p-4">
                 <div id="qrCode" class="grid min-h-[220px] min-w-[220px] place-items-center overflow-hidden rounded-xl bg-white p-2" aria-label="Визиткаға арналған QR-код"></div>
-                <button id="downloadQr" type="button" class="mt-3 w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm font-semibold hover:bg-slate-100">QR-кодты жүктеп алу</button>
+                <div id="contactBadges" class="mt-4 flex flex-wrap justify-center gap-2" aria-label="Қолжетімді байланыс түрлері"></div>
+                <button id="downloadQr" type="button" class="mt-4 w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm font-semibold hover:bg-slate-100">QR-постерді жүктеп алу</button>
               </div>
             </div>
           </div>
@@ -186,6 +189,39 @@
       qrInstance = new QRCode(qrElement, { text: link, width: 220, height: 220, colorDark: "#0f172a", colorLight: "#ffffff", correctLevel: QRCode.CorrectLevel.H });
     }
 
+    function getContactBadges(data) {
+      const badges = [];
+      if (data.k) badges.push({ icon: "₸", label: "Kaspi" });
+      if (data.w) badges.push({ icon: "W", label: "WhatsApp" });
+      if (data.i) badges.push({ icon: "◎", label: "Instagram" });
+      if (data.g) badges.push({ icon: "2G", label: "2GIS" });
+      if (data.t) badges.push({ icon: "➤", label: "Telegram" });
+      if (data.ws || data.wp) badges.push({ icon: "⌁", label: "Wi-Fi", detail: data.ws || "" });
+      return badges;
+    }
+
+    function renderContactBadges(data) {
+      const container = byId("contactBadges");
+      container.replaceChildren();
+      for (const badge of getContactBadges(data)) {
+        const chip = document.createElement("span");
+        chip.className = "inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700";
+        const icon = document.createElement("span");
+        icon.className = "font-bold text-indigo-600";
+        icon.textContent = badge.icon;
+        const label = document.createElement("span");
+        label.textContent = badge.label;
+        chip.append(icon, label);
+        if (badge.detail) {
+          const detail = document.createElement("span");
+          detail.className = "max-w-32 truncate font-normal text-slate-500";
+          detail.textContent = badge.detail;
+          chip.append(detail);
+        }
+        container.append(chip);
+      }
+    }
+
     function renderStatus(active) {
       const badge = byId("statusBadge");
       if (active) {
@@ -211,6 +247,8 @@
       byId("instagram").value = data.i || "";
       byId("twogis").value = data.g || "";
       byId("telegram").value = data.t || "";
+      byId("logo").value = data.logo || "";
+      byId("tagline").value = data.tagline || "Біз барлық жерде!";
       byId("wifiSsid").value = data.ws || "";
       byId("wifiPassword").value = data.wp || "";
       byId("themeColor").value = data.c === "emerald" ? "emerald" : "blue";
@@ -221,6 +259,14 @@
       let parsed;
       try { parsed = new URL(value); } catch { throw new Error(`${label}: сілтемені https:// арқылы толық енгізіңіз.`); }
       if (parsed.protocol !== "https:" && parsed.protocol !== "http:") throw new Error(`${label}: тек http немесе https сілтемесін қолданыңыз.`);
+      return parsed.href;
+    }
+
+    function validOptionalHttpsUrl(value, label) {
+      if (!value) return "";
+      let parsed;
+      try { parsed = new URL(value); } catch { throw new Error(`${label}: https:// арқылы толық сілтеме енгізіңіз.`); }
+      if (parsed.protocol !== "https:") throw new Error(`${label}: қауіпсіздік үшін тек HTTPS сілтемесін қолданыңыз.`);
       return parsed.href;
     }
 
@@ -260,6 +306,7 @@
       if (customerData) {
         renderStatus(customerData.active === true);
         updateQr(user.uid);
+        renderContactBadges(customerData);
       } else {
         byId("statusText").textContent = "Алдымен деректерді сақтаңыз";
         byId("statusBadge").textContent = "Деректер жоқ";
@@ -368,6 +415,8 @@
           i: validOptionalUrl(byId("instagram").value.trim(), "Instagram"),
           g: validOptionalUrl(byId("twogis").value.trim(), "2GIS"),
           t: normalizeTelegramLink(byId("telegram").value),
+          logo: validOptionalHttpsUrl(byId("logo").value.trim(), "Логотип"),
+          tagline: byId("tagline").value.trim() || "Біз барлық жерде!",
           ws: byId("wifiSsid").value.trim(),
           wp: byId("wifiPassword").value,
           c: byId("themeColor").value
@@ -391,17 +440,250 @@
       }
     });
 
-    byId("downloadQr").addEventListener("click", () => {
-      const canvas = byId("qrCode").querySelector("canvas");
-      if (!canvas) {
-        byId("saveMessage").textContent = "QR-код дайын емес. Интернет байланысын тексеріп, бетті қайта жүктеңіз.";
-        byId("saveMessage").className = "mt-3 min-h-5 text-sm text-rose-600";
-        return;
+    function roundedRect(context, x, y, width, height, radius) {
+      const r = Math.min(radius, width / 2, height / 2);
+      context.beginPath();
+      context.moveTo(x + r, y);
+      context.arcTo(x + width, y, x + width, y + height, r);
+      context.arcTo(x + width, y + height, x, y + height, r);
+      context.arcTo(x, y + height, x, y, r);
+      context.arcTo(x, y, x + width, y, r);
+      context.closePath();
+    }
+
+    function drawWrappedText(context, value, x, y, maxWidth, lineHeight, maxLines) {
+      const words = String(value).split(/\s+/);
+      const lines = [];
+      let line = "";
+      for (const word of words) {
+        const next = line ? `${line} ${word}` : word;
+        if (line && context.measureText(next).width > maxWidth) {
+          lines.push(line);
+          line = word;
+        } else {
+          line = next;
+        }
       }
-      const link = document.createElement("a");
-      link.download = "qr-vizitka.png";
-      link.href = canvas.toDataURL("image/png");
-      link.click();
+      if (line) lines.push(line);
+      const visibleLines = lines.slice(0, maxLines);
+      if (lines.length > maxLines) {
+        let last = visibleLines[maxLines - 1];
+        while (last && context.measureText(`${last}…`).width > maxWidth) last = last.slice(0, -1);
+        visibleLines[maxLines - 1] = `${last}…`;
+      }
+      visibleLines.forEach((text, index) => context.fillText(text, x, y + index * lineHeight));
+      return visibleLines.length;
+    }
+
+    function drawInitialsEmblem(context, name, x, y, size, gold) {
+      context.save();
+      context.fillStyle = "rgba(255,255,255,0.12)";
+      context.strokeStyle = gold;
+      context.lineWidth = 5;
+      context.beginPath();
+      context.arc(x + size / 2, y + size / 2, size / 2, 0, Math.PI * 2);
+      context.fill();
+      context.stroke();
+      context.fillStyle = gold;
+      context.font = "700 54px system-ui, sans-serif";
+      context.textAlign = "center";
+      context.textBaseline = "middle";
+      const initials = String(name || "QR").trim().split(/\s+/).slice(0, 2).map((part) => part[0] || "").join("").toLocaleUpperCase("kk") || "QR";
+      context.fillText(initials, x + size / 2, y + size / 2);
+      context.restore();
+    }
+
+    async function loadLogoImage(url) {
+      if (!url) return null;
+      try {
+        if (new URL(url).protocol !== "https:") return null;
+      } catch {
+        return null;
+      }
+      return new Promise((resolve) => {
+        const image = new Image();
+        image.crossOrigin = "anonymous";
+        const timeout = window.setTimeout(() => resolve(null), 8000);
+        image.onload = () => {
+          window.clearTimeout(timeout);
+          resolve(image);
+        };
+        image.onerror = () => {
+          window.clearTimeout(timeout);
+          resolve(null);
+        };
+        image.src = url;
+      });
+    }
+
+    function drawPoster(canvas, profile, qrCanvas, logoImage) {
+      const context = canvas.getContext("2d");
+      if (!context) throw new Error("Постер жасауға canvas қолжетімсіз.");
+      const width = canvas.width;
+      const height = canvas.height;
+      const gold = "#d8b66a";
+      const background = profile.c === "emerald" ? "#063d32" : "#102f55";
+
+      context.fillStyle = background;
+      context.fillRect(0, 0, width, height);
+      context.strokeStyle = gold;
+      context.lineWidth = 14;
+      context.strokeRect(26, 26, width - 52, height - 52);
+      context.strokeStyle = "rgba(216,182,106,0.75)";
+      context.lineWidth = 3;
+      context.strokeRect(48, 48, width - 96, height - 96);
+
+      context.save();
+      context.strokeStyle = gold;
+      context.lineWidth = 5;
+      for (const [x, y, sx, sy] of [[72, 72, 1, 1], [width - 72, 72, -1, 1], [72, height - 72, 1, -1], [width - 72, height - 72, -1, -1]]) {
+        context.beginPath();
+        context.moveTo(x, y + sy * 64);
+        context.lineTo(x, y);
+        context.lineTo(x + sx * 64, y);
+        context.moveTo(x + sx * 14, y + sy * 14);
+        context.lineTo(x + sx * 46, y + sy * 14);
+        context.lineTo(x + sx * 46, y + sy * 46);
+        context.stroke();
+      }
+      context.restore();
+
+      const emblemSize = 132;
+      const emblemX = (width - emblemSize) / 2;
+      const emblemY = 100;
+      if (logoImage) {
+        try {
+          context.save();
+          context.beginPath();
+          context.arc(width / 2, emblemY + emblemSize / 2, emblemSize / 2, 0, Math.PI * 2);
+          context.clip();
+          context.drawImage(logoImage, emblemX, emblemY, emblemSize, emblemSize);
+          context.restore();
+          context.strokeStyle = gold;
+          context.lineWidth = 4;
+          context.beginPath();
+          context.arc(width / 2, emblemY + emblemSize / 2, emblemSize / 2, 0, Math.PI * 2);
+          context.stroke();
+        } catch (error) {
+          context.restore();
+          throw error;
+        }
+      } else {
+        drawInitialsEmblem(context, profile.n, emblemX, emblemY, emblemSize, gold);
+      }
+
+      context.fillStyle = "#fffaf0";
+      context.textAlign = "center";
+      context.textBaseline = "top";
+      context.font = "700 58px system-ui, sans-serif";
+      const titleLines = drawWrappedText(context, profile.n || "Бизнес визиткасы", width / 2, 270, 900, 70, 2);
+      const taglineY = 270 + titleLines * 70 + 14;
+      context.fillStyle = gold;
+      context.font = "500 32px system-ui, sans-serif";
+      drawWrappedText(context, profile.tagline || "Біз барлық жерде!", width / 2, taglineY, 900, 42, 2);
+
+      const qrBoxSize = 560;
+      const qrBoxX = (width - qrBoxSize) / 2;
+      const qrBoxY = 540;
+      context.fillStyle = "#ffffff";
+      roundedRect(context, qrBoxX, qrBoxY, qrBoxSize, qrBoxSize, 34);
+      context.fill();
+      context.strokeStyle = gold;
+      context.lineWidth = 5;
+      context.stroke();
+      const qrInset = 48;
+      context.imageSmoothingEnabled = false;
+      context.drawImage(qrCanvas, qrBoxX + qrInset, qrBoxY + qrInset, qrBoxSize - qrInset * 2, qrBoxSize - qrInset * 2);
+      context.imageSmoothingEnabled = true;
+
+      const badges = getContactBadges(profile);
+      const rows = Math.max(1, Math.ceil(badges.length / 3));
+      const badgeHeight = 82;
+      const badgeGap = 20;
+      const badgeWidth = 290;
+      const totalRowsHeight = rows * badgeHeight + (rows - 1) * badgeGap;
+      const badgeStartY = Math.max(1130, qrBoxY + qrBoxSize + 30);
+      context.textAlign = "center";
+      context.textBaseline = "middle";
+      badges.forEach((badge, index) => {
+        const row = Math.floor(index / 3);
+        const inRow = index % 3;
+        const rowCount = Math.min(3, badges.length - row * 3);
+        const rowWidth = rowCount * badgeWidth + (rowCount - 1) * badgeGap;
+        const startX = (width - rowWidth) / 2;
+        const x = startX + inRow * (badgeWidth + badgeGap);
+        const y = badgeStartY + row * (badgeHeight + badgeGap);
+        context.fillStyle = "rgba(255,255,255,0.10)";
+        context.strokeStyle = "rgba(216,182,106,0.75)";
+        context.lineWidth = 2;
+        roundedRect(context, x, y, badgeWidth, badgeHeight, 28);
+        context.fill();
+        context.stroke();
+        context.fillStyle = gold;
+        context.font = "700 25px system-ui, sans-serif";
+        context.fillText(badge.icon, x + 44, y + badgeHeight / 2);
+        context.fillStyle = "#fffaf0";
+        context.font = "600 24px system-ui, sans-serif";
+        const label = badge.detail ? `${badge.label} · ${badge.detail}` : badge.label;
+        drawWrappedText(context, label, x + badgeWidth / 2 + 18, y + 28, badgeWidth - 86, 28, 2);
+      });
+
+      context.fillStyle = gold;
+      context.font = "600 32px system-ui, sans-serif";
+      context.textAlign = "center";
+      context.textBaseline = "middle";
+      context.fillText("Камерамен сканерлеңіз", width / 2, Math.min(height - 104, badgeStartY + totalRowsHeight + 44));
+    }
+
+    async function createPoster(profile) {
+      const cardUrl = makeCardUrl(signedInUser.uid);
+      const qrHolder = document.createElement("div");
+      qrHolder.style.position = "fixed";
+      qrHolder.style.left = "-10000px";
+      document.body.append(qrHolder);
+      try {
+        new QRCode(qrHolder, { text: cardUrl, width: 520, height: 520, colorDark: "#000000", colorLight: "#ffffff", correctLevel: QRCode.CorrectLevel.H });
+        const qrCanvas = qrHolder.querySelector("canvas");
+        if (!qrCanvas) throw new Error("QR-код жасалмады. Интернет байланысын тексеріңіз.");
+
+        const canvas = document.createElement("canvas");
+        canvas.width = 1080;
+        canvas.height = 1440;
+        const logoImage = await loadLogoImage(profile.logo);
+        try {
+          drawPoster(canvas, profile, qrCanvas, logoImage);
+          return canvas.toDataURL("image/png");
+        } catch (error) {
+          if (!logoImage || error?.name !== "SecurityError") throw error;
+          const fallbackCanvas = document.createElement("canvas");
+          fallbackCanvas.width = 1080;
+          fallbackCanvas.height = 1440;
+          drawPoster(fallbackCanvas, profile, qrCanvas, null);
+          return fallbackCanvas.toDataURL("image/png");
+        }
+      } finally {
+        qrHolder.remove();
+      }
+    }
+
+    byId("downloadQr").addEventListener("click", async () => {
+      const button = byId("downloadQr");
+      const message = byId("saveMessage");
+      button.disabled = true;
+      try {
+        if (!customerData || !signedInUser) throw new Error("Алдымен визитка деректерін сақтаңыз.");
+        const imageData = await createPoster(customerData);
+        const link = document.createElement("a");
+        link.download = "qr-vizitka-poster.png";
+        link.href = imageData;
+        link.click();
+        message.textContent = "Басып шығаруға дайын PNG постер жүктелді.";
+        message.className = "mt-3 min-h-5 text-sm text-emerald-700";
+      } catch (error) {
+        showError(message, error, "Постерді жасау мүмкін болмады.");
+      } finally {
+        button.disabled = false;
+      }
     });
 
     try { await getRedirectResult(auth); }

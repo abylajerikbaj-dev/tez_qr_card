@@ -36,10 +36,11 @@
     <article id="businessCard" class="hidden overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-xl shadow-slate-200/70">
       <div class="card-accent h-2.5"></div>
       <div class="p-6 sm:p-8">
-        <div class="flex h-16 w-16 items-center justify-center rounded-2xl bg-indigo-50 text-2xl font-black card-text" id="businessMark">QR</div>
+        <div class="relative flex h-16 w-16 items-center justify-center overflow-hidden rounded-2xl bg-indigo-50 text-2xl font-black card-text"><span id="businessMark">QR</span><img id="businessLogo" class="absolute inset-0 hidden h-full w-full object-cover" alt="Бизнес логотипі"></div>
         <p id="eyebrow" class="mt-6 text-xs font-bold uppercase tracking-[.18em] card-text">БИЗНЕС ВИЗИТКАСЫ</p>
         <h1 id="businessName" class="mt-2 break-words text-3xl font-black leading-tight tracking-tight sm:text-4xl"></h1>
         <p id="description" class="mt-3 whitespace-pre-line break-words leading-7 text-slate-600"></p>
+        <p id="tagline" class="mt-2 whitespace-pre-line break-words font-semibold card-text"></p>
         <div class="mt-7 space-y-3">
           <button id="copyKaspi" type="button" class="card-accent card-ring hidden min-h-12 w-full rounded-xl px-4 py-3 text-left font-semibold text-white transition hover:opacity-90">
             <span class="flex items-center justify-between gap-3"><span>Kaspi нөмірі</span><span id="kaspiNumber" class="break-all text-right text-sm font-medium"></span></span>
@@ -180,8 +181,28 @@
             document.documentElement.style.setProperty("--accent", color);
             byId("businessName").textContent = data.n || "Бизнес парақшасы";
             byId("description").textContent = data.d || "";
+            byId("tagline").textContent = data.tagline || "Біз барлық жерде!";
             byId("eyebrow").textContent = data.n ? "ҚОШ КЕЛДІҢІЗ" : "БИЗНЕС ВИЗИТКАСЫ";
             byId("businessMark").textContent = (data.n || "QR").trim().slice(0, 2).toLocaleUpperCase("kk");
+            if (typeof data.logo === "string" && data.logo) {
+              try {
+                const logoUrl = new URL(data.logo);
+                if (logoUrl.protocol === "https:") {
+                  const logo = byId("businessLogo");
+                  logo.addEventListener("load", () => {
+                    byId("businessMark").classList.add("invisible");
+                    logo.classList.remove("hidden");
+                  }, { once: true });
+                  logo.addEventListener("error", () => {
+                    logo.classList.add("hidden");
+                    byId("businessMark").classList.remove("invisible");
+                  }, { once: true });
+                  logo.src = logoUrl.href;
+                }
+              } catch (error) {
+                console.warn("Жарамсыз логотип сілтемесі көрсетілмеді.", error);
+              }
+            }
             if (data.k) {
               byId("kaspiNumber").textContent = data.k;
               byId("copyKaspi").classList.remove("hidden");
