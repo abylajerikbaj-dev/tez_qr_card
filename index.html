@@ -63,6 +63,8 @@
             <label class="sm:col-span-2"><span class="mb-1.5 block text-sm font-semibold">Қысқаша сипаттама *</span><textarea id="description" required rows="3" maxlength="240" class="w-full resize-y rounded-xl border border-slate-300 px-4 py-3 outline-none transition focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100" placeholder="Біз туралы қысқаша жазыңыз"></textarea></label>
             <label><span class="mb-1.5 block text-sm font-semibold">Kaspi нөмірі *</span><input id="kaspi" required inputmode="tel" maxlength="30" autocomplete="tel" class="w-full rounded-xl border border-slate-300 px-4 py-3 outline-none focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100" placeholder="+7 7XX XXX XX XX"></label>
             <label><span class="mb-1.5 block text-sm font-semibold">WhatsApp нөмірі *</span><input id="whatsapp" required inputmode="tel" maxlength="30" autocomplete="tel" class="w-full rounded-xl border border-slate-300 px-4 py-3 outline-none focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100" placeholder="+7 7XX XXX XX XX"></label>
+            <label><span class="mb-1.5 block text-sm font-semibold">WhatsApp тобы немесе қауымдастығы</span><input id="whatsappGroup" type="url" maxlength="500" inputmode="url" autocomplete="url" class="w-full rounded-xl border border-slate-300 px-4 py-3 outline-none focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100" placeholder="https://chat.whatsapp.com/..."></label>
+            <label><span class="mb-1.5 block text-sm font-semibold">Facebook сілтемесі</span><input id="facebook" type="url" maxlength="500" inputmode="url" autocomplete="url" class="w-full rounded-xl border border-slate-300 px-4 py-3 outline-none focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100" placeholder="https://www.facebook.com/..."></label>
             <label><span class="mb-1.5 block text-sm font-semibold">Instagram сілтемесі</span><input id="instagram" type="url" maxlength="300" class="w-full rounded-xl border border-slate-300 px-4 py-3 outline-none focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100" placeholder="https://instagram.com/атауы"></label>
             <label><span class="mb-1.5 block text-sm font-semibold">2GIS сілтемесі</span><input id="twogis" type="url" maxlength="500" class="w-full rounded-xl border border-slate-300 px-4 py-3 outline-none focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100" placeholder="https://2gis.kz/..."></label>
             <label class="sm:col-span-2"><span class="mb-1.5 block text-sm font-semibold">Telegram сілтемесі немесе username</span><input id="telegram" type="text" maxlength="200" autocomplete="off" class="w-full rounded-xl border border-slate-300 px-4 py-3 outline-none focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100" placeholder="@username немесе https://t.me/username"></label>
@@ -209,6 +211,8 @@
       const badges = [];
       if (data.k) badges.push({ icon: "₸", label: "Kaspi" });
       if (data.w) badges.push({ icon: "W", label: "WhatsApp" });
+      if (data.wg) badges.push({ icon: "W+", label: "WhatsApp тобы" });
+      if (data.fb) badges.push({ icon: "f", label: "Facebook" });
       if (data.i) badges.push({ icon: "◎", label: "Instagram" });
       if (data.g) badges.push({ icon: "2G", label: "2GIS" });
       if (data.t) badges.push({ icon: "➤", label: "Telegram" });
@@ -260,6 +264,8 @@
       byId("description").value = data.d || "";
       byId("kaspi").value = data.k || "";
       byId("whatsapp").value = data.w || "";
+      byId("whatsappGroup").value = data.wg || "";
+      byId("facebook").value = data.fb || "";
       byId("instagram").value = data.i || "";
       byId("twogis").value = data.g || "";
       byId("telegram").value = data.t || "";
@@ -296,6 +302,29 @@
       let parsed;
       try { parsed = new URL(value); } catch { throw new Error(`${label}: https:// арқылы толық сілтеме енгізіңіз.`); }
       if (parsed.protocol !== "https:") throw new Error(`${label}: қауіпсіздік үшін тек HTTPS сілтемесін қолданыңыз.`);
+      return parsed.href;
+    }
+
+    function validWhatsAppGroupUrl(value) {
+      if (!value) return "";
+      let parsed;
+      try { parsed = new URL(value); } catch { throw new Error("WhatsApp тобының https:// сілтемесін толық енгізіңіз."); }
+      const validHost = (parsed.hostname === "chat.whatsapp.com" && parsed.pathname.length > 1)
+        || (parsed.hostname === "whatsapp.com" && parsed.pathname.startsWith("/channel/") && parsed.pathname.length > "/channel/".length);
+      if (parsed.protocol !== "https:" || !validHost || parsed.username || parsed.password || parsed.port || parsed.hash) {
+        throw new Error("Тек https://chat.whatsapp.com/ немесе https://whatsapp.com/channel/ сілтемесін енгізіңіз.");
+      }
+      return parsed.href;
+    }
+
+    function validFacebookUrl(value) {
+      if (!value) return "";
+      let parsed;
+      try { parsed = new URL(value); } catch { throw new Error("Facebook сілтемесін https:// арқылы толық енгізіңіз."); }
+      const validHosts = ["facebook.com", "www.facebook.com", "m.facebook.com", "fb.com", "www.fb.com", "fb.watch"];
+      if (parsed.protocol !== "https:" || !validHosts.includes(parsed.hostname) || parsed.username || parsed.password || parsed.port) {
+        throw new Error("Қауіпсіздік үшін Facebook немесе fb.watch доменінің HTTPS сілтемесін енгізіңіз.");
+      }
       return parsed.href;
     }
 
@@ -451,6 +480,8 @@
           d: byId("description").value.trim(),
           k: byId("kaspi").value.trim(),
           w: byId("whatsapp").value.trim(),
+          wg: validWhatsAppGroupUrl(byId("whatsappGroup").value.trim()),
+          fb: validFacebookUrl(byId("facebook").value.trim()),
           i: validOptionalUrl(byId("instagram").value.trim(), "Instagram"),
           g: validOptionalUrl(byId("twogis").value.trim(), "2GIS"),
           t: normalizeTelegramLink(byId("telegram").value),

@@ -50,6 +50,8 @@
             <span class="flex items-center justify-between gap-3"><span id="kaspiLabel">Kaspi нөмірі</span><span id="kaspiNumber" class="break-all text-right text-sm font-medium"></span></span>
           </button>
           <a id="whatsappLink" class="card-ring hidden min-h-12 w-full items-center justify-between rounded-xl border border-slate-200 px-4 py-3 font-semibold transition hover:bg-slate-50" target="_blank" rel="noopener"><span id="whatsappLabel">WhatsApp арқылы жазу</span><span aria-hidden="true" class="text-lg">↗</span></a>
+          <a id="whatsappGroupLink" class="card-ring hidden min-h-12 w-full items-center justify-between rounded-xl border border-slate-200 px-4 py-3 font-semibold transition hover:bg-slate-50" target="_blank" rel="noopener"><span id="whatsappGroupLabel">WhatsApp тобына қосылу</span><span aria-hidden="true" class="text-lg">↗</span></a>
+          <a id="facebookLink" class="card-ring hidden min-h-12 w-full items-center justify-between rounded-xl border border-slate-200 px-4 py-3 font-semibold transition hover:bg-slate-50" target="_blank" rel="noopener"><span id="facebookLabel">Facebook парақшасы</span><span aria-hidden="true" class="text-lg">↗</span></a>
           <a id="instagramLink" class="card-ring hidden min-h-12 w-full items-center justify-between rounded-xl border border-slate-200 px-4 py-3 font-semibold transition hover:bg-slate-50" target="_blank" rel="noopener"><span id="instagramLabel">Instagram парақшасы</span><span aria-hidden="true" class="text-lg">↗</span></a>
           <a id="twogisLink" class="card-ring hidden min-h-12 w-full items-center justify-between rounded-xl border border-slate-200 px-4 py-3 font-semibold transition hover:bg-slate-50" target="_blank" rel="noopener"><span id="twogisLabel">2GIS-тен табу</span><span aria-hidden="true" class="text-lg">↗</span></a>
           <a id="telegramLink" class="card-ring hidden min-h-12 w-full items-center justify-between rounded-xl border border-slate-200 px-4 py-3 font-semibold transition hover:bg-slate-50" target="_blank" rel="noopener"><span id="telegramLabel">Telegram арқылы байланысу</span><span aria-hidden="true" class="text-lg">↗</span></a>
@@ -105,7 +107,8 @@
         notFoundTitle: "Парақша табылмады", badId: "Сілтемеде жарамды парақша идентификаторы жоқ.",
         loadError: "Деректерді жүктеу мүмкін болмады. Интернетті және Firebase баптауларын тексеріңіз.", language: "Тілді таңдау",
         altLogo: "Бизнес логотипі", eyebrow: "ҚОШ КЕЛДІҢІЗ", kaspi: "Kaspi нөмірі",
-        whatsapp: "WhatsApp арқылы жазу", instagram: "Instagram парақшасы", twogis: "2GIS-тен табу",
+        whatsapp: "WhatsApp арқылы жазу", whatsappGroup: "WhatsApp тобына қосылу", facebook: "Facebook парақшасы",
+        instagram: "Instagram парақшасы", twogis: "2GIS-тен табу",
         telegram: "Telegram арқылы байланысу", kaspiCopied: "Kaspi нөмірі көшірілді.",
         copyFailed: "Көшіру мүмкін болмады. Нөмірді қолмен көшіріңіз: ",
         wifiTitle: "Қонақ Wi-Fi", wifiSsid: "Wi-Fi атауы (SSID)", wifiPassword: "Wi-Fi паролі",
@@ -122,7 +125,8 @@
         notFoundTitle: "Страница не найдена", badId: "В ссылке отсутствует корректный идентификатор страницы.",
         loadError: "Не удалось загрузить данные. Проверьте интернет и настройки Firebase.", language: "Выбрать язык",
         altLogo: "Логотип бизнеса", eyebrow: "ДОБРО ПОЖАЛОВАТЬ", kaspi: "Номер Kaspi",
-        whatsapp: "Написать в WhatsApp", instagram: "Страница Instagram", twogis: "Найти в 2GIS",
+        whatsapp: "Написать в WhatsApp", whatsappGroup: "Группа WhatsApp", facebook: "Страница Facebook",
+        instagram: "Страница Instagram", twogis: "Найти в 2GIS",
         telegram: "Связаться в Telegram", kaspiCopied: "Номер Kaspi скопирован.",
         copyFailed: "Не удалось скопировать. Скопируйте номер вручную: ",
         wifiTitle: "Гостевой Wi-Fi", wifiSsid: "Название Wi-Fi (SSID)", wifiPassword: "Пароль Wi-Fi",
@@ -139,7 +143,8 @@
         notFoundTitle: "Page not found", badId: "The link does not contain a valid page ID.",
         loadError: "Could not load the data. Check your internet connection and Firebase settings.", language: "Choose language",
         altLogo: "Business logo", eyebrow: "WELCOME", kaspi: "Kaspi number",
-        whatsapp: "Message on WhatsApp", instagram: "Instagram page", twogis: "Find on 2GIS",
+        whatsapp: "Message on WhatsApp", whatsappGroup: "Join WhatsApp group", facebook: "Facebook page",
+        instagram: "Instagram page", twogis: "Find on 2GIS",
         telegram: "Contact on Telegram", kaspiCopied: "Kaspi number copied.",
         copyFailed: "Could not copy. Copy the number manually: ",
         wifiTitle: "Guest Wi-Fi", wifiSsid: "Wi-Fi name (SSID)", wifiPassword: "Wi-Fi password",
@@ -176,6 +181,8 @@
       byId("eyebrow").textContent = text.eyebrow;
       byId("kaspiLabel").textContent = text.kaspi;
       byId("whatsappLabel").textContent = text.whatsapp;
+      byId("whatsappGroupLabel").textContent = text.whatsappGroup;
+      byId("facebookLabel").textContent = text.facebook;
       byId("instagramLabel").textContent = text.instagram;
       byId("twogisLabel").textContent = text.twogis;
       byId("telegramLabel").textContent = text.telegram;
@@ -267,6 +274,37 @@
         link.classList.add("flex");
       } catch (error) {
         console.warn("Жарамсыз Telegram сілтемесі көрсетілмеді.", error);
+      }
+    }
+
+    function setWhatsAppGroupLink(value) {
+      if (typeof value !== "string" || !value) return;
+      try {
+        const url = new URL(value);
+        const validHost = (url.hostname === "chat.whatsapp.com" && url.pathname.length > 1)
+          || (url.hostname === "whatsapp.com" && url.pathname.startsWith("/channel/") && url.pathname.length > "/channel/".length);
+        if (url.protocol !== "https:" || !validHost || url.username || url.password || url.port || url.hash) return;
+        const link = byId("whatsappGroupLink");
+        link.href = url.href;
+        link.classList.remove("hidden");
+        link.classList.add("flex");
+      } catch (error) {
+        console.warn("Жарамсыз WhatsApp тобының сілтемесі көрсетілмеді.", error);
+      }
+    }
+
+    function setFacebookLink(value) {
+      if (typeof value !== "string" || !value) return;
+      try {
+        const url = new URL(value);
+        const validHosts = ["facebook.com", "www.facebook.com", "m.facebook.com", "fb.com", "www.fb.com", "fb.watch"];
+        if (url.protocol !== "https:" || !validHosts.includes(url.hostname) || url.username || url.password || url.port) return;
+        const link = byId("facebookLink");
+        link.href = url.href;
+        link.classList.remove("hidden");
+        link.classList.add("flex");
+      } catch (error) {
+        console.warn("Жарамсыз Facebook сілтемесі көрсетілмеді.", error);
       }
     }
 
@@ -369,6 +407,8 @@
               const phone = String(data.w).replace(/\D/g, "");
               if (/^\d{10,15}$/.test(phone)) setSafeLink(byId("whatsappLink"), `https://wa.me/${phone}`);
             }
+            setWhatsAppGroupLink(data.wg);
+            setFacebookLink(data.fb);
             setSafeLink(byId("instagramLink"), data.i);
             setSafeLink(byId("twogisLink"), data.g);
             setTelegramLink(data.t);
