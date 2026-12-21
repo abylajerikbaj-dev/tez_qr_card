@@ -49,6 +49,11 @@
           <button id="copyKaspi" type="button" class="card-gradient card-ring hidden min-h-12 w-full rounded-xl px-4 py-3 text-left font-semibold text-white transition hover:opacity-90">
             <span class="flex items-center justify-between gap-3"><span id="kaspiLabel">Kaspi нөмірі</span><span id="kaspiNumber" class="break-all text-right text-sm font-medium"></span></span>
           </button>
+          <a id="kaspiPayLink" class="hidden min-h-12 w-full items-center gap-3 rounded-xl bg-slate-600 px-4 py-3 font-semibold text-white transition hover:bg-slate-700" target="_blank" rel="noopener">
+            <span aria-hidden="true" class="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-white text-lg font-black text-slate-700">K</span>
+            <span id="kaspiPayLabel">Kaspi Pay арқылы төлеу</span><span aria-hidden="true" class="ml-auto text-lg">↗</span>
+          </a>
+          <a id="tiktokLink" class="card-ring hidden min-h-12 w-full items-center justify-between rounded-xl border border-slate-200 px-4 py-3 font-semibold transition hover:bg-slate-50" target="_blank" rel="noopener"><span id="tiktokLabel">TikTok парақшасы</span><span aria-hidden="true" class="text-lg">↗</span></a>
           <a id="whatsappLink" class="card-ring hidden min-h-12 w-full items-center justify-between rounded-xl border border-slate-200 px-4 py-3 font-semibold transition hover:bg-slate-50" target="_blank" rel="noopener"><span id="whatsappLabel">WhatsApp арқылы жазу</span><span aria-hidden="true" class="text-lg">↗</span></a>
           <a id="whatsappGroupLink" class="card-ring hidden min-h-12 w-full items-center justify-between rounded-xl border border-slate-200 px-4 py-3 font-semibold transition hover:bg-slate-50" target="_blank" rel="noopener"><span id="whatsappGroupLabel">WhatsApp тобына қосылу</span><span aria-hidden="true" class="text-lg">↗</span></a>
           <a id="facebookLink" class="card-ring hidden min-h-12 w-full items-center justify-between rounded-xl border border-slate-200 px-4 py-3 font-semibold transition hover:bg-slate-50" target="_blank" rel="noopener"><span id="facebookLabel">Facebook парақшасы</span><span aria-hidden="true" class="text-lg">↗</span></a>
@@ -107,6 +112,7 @@
         notFoundTitle: "Парақша табылмады", badId: "Сілтемеде жарамды парақша идентификаторы жоқ.",
         loadError: "Деректерді жүктеу мүмкін болмады. Интернетті және Firebase баптауларын тексеріңіз.", language: "Тілді таңдау",
         altLogo: "Бизнес логотипі", eyebrow: "ҚОШ КЕЛДІҢІЗ", kaspi: "Kaspi нөмірі",
+        kaspiPay: "Kaspi Pay арқылы төлеу", tiktok: "TikTok парақшасы",
         whatsapp: "WhatsApp арқылы жазу", whatsappGroup: "WhatsApp тобына қосылу", facebook: "Facebook парақшасы",
         instagram: "Instagram парақшасы", twogis: "2GIS-тен табу",
         telegram: "Telegram арқылы байланысу", kaspiCopied: "Kaspi нөмірі көшірілді.",
@@ -125,6 +131,7 @@
         notFoundTitle: "Страница не найдена", badId: "В ссылке отсутствует корректный идентификатор страницы.",
         loadError: "Не удалось загрузить данные. Проверьте интернет и настройки Firebase.", language: "Выбрать язык",
         altLogo: "Логотип бизнеса", eyebrow: "ДОБРО ПОЖАЛОВАТЬ", kaspi: "Номер Kaspi",
+        kaspiPay: "Оплатить через Kaspi Pay", tiktok: "Страница TikTok",
         whatsapp: "Написать в WhatsApp", whatsappGroup: "Группа WhatsApp", facebook: "Страница Facebook",
         instagram: "Страница Instagram", twogis: "Найти в 2GIS",
         telegram: "Связаться в Telegram", kaspiCopied: "Номер Kaspi скопирован.",
@@ -143,6 +150,7 @@
         notFoundTitle: "Page not found", badId: "The link does not contain a valid page ID.",
         loadError: "Could not load the data. Check your internet connection and Firebase settings.", language: "Choose language",
         altLogo: "Business logo", eyebrow: "WELCOME", kaspi: "Kaspi number",
+        kaspiPay: "Pay with Kaspi Pay", tiktok: "TikTok page",
         whatsapp: "Message on WhatsApp", whatsappGroup: "Join WhatsApp group", facebook: "Facebook page",
         instagram: "Instagram page", twogis: "Find on 2GIS",
         telegram: "Contact on Telegram", kaspiCopied: "Kaspi number copied.",
@@ -180,6 +188,8 @@
       byId("businessLogo").alt = text.altLogo;
       byId("eyebrow").textContent = text.eyebrow;
       byId("kaspiLabel").textContent = text.kaspi;
+      byId("kaspiPayLabel").textContent = text.kaspiPay;
+      byId("tiktokLabel").textContent = text.tiktok;
       byId("whatsappLabel").textContent = text.whatsapp;
       byId("whatsappGroupLabel").textContent = text.whatsappGroup;
       byId("facebookLabel").textContent = text.facebook;
@@ -255,6 +265,35 @@
         element.classList.add("flex");
       } catch (error) {
         console.warn("Жарамсыз сыртқы сілтеме көрсетілмеді.", error);
+      }
+    }
+
+    function setKaspiPayLink(value) {
+      if (typeof value !== "string" || !value) return;
+      try {
+        const url = new URL(value);
+        if (url.protocol !== "https:" || url.username || url.password) return;
+        const link = byId("kaspiPayLink");
+        link.href = url.href;
+        link.classList.remove("hidden");
+        link.classList.add("flex");
+      } catch (error) {
+        console.warn("Жарамсыз Kaspi Pay сілтемесі көрсетілмеді.", error);
+      }
+    }
+
+    function setTikTokLink(value) {
+      if (typeof value !== "string" || !value) return;
+      try {
+        const url = new URL(value);
+        if (url.protocol !== "https:" || !["www.tiktok.com", "tiktok.com"].includes(url.hostname)
+          || url.username || url.password || url.port || url.pathname === "/") return;
+        const link = byId("tiktokLink");
+        link.href = `https://www.tiktok.com${url.pathname}${url.search}`;
+        link.classList.remove("hidden");
+        link.classList.add("flex");
+      } catch (error) {
+        console.warn("Жарамсыз TikTok сілтемесі көрсетілмеді.", error);
       }
     }
 
@@ -403,6 +442,8 @@
                 }
               });
             }
+            setKaspiPayLink(data.kp);
+            setTikTokLink(data.tt);
             if (data.w) {
               const phone = String(data.w).replace(/\D/g, "");
               if (/^\d{10,15}$/.test(phone)) setSafeLink(byId("whatsappLink"), `https://wa.me/${phone}`);
