@@ -15,6 +15,14 @@
     .card-button { background: var(--accent, #2563eb); }
     .card-gradient { background: linear-gradient(135deg, var(--accent, #2563eb), var(--accent-dark, #1d4ed8)); }
     .card-tint { background: color-mix(in srgb, var(--accent, #2563eb) 10%, white); }
+    .banner-fallback { background: linear-gradient(135deg, var(--banner-start, #2563eb), var(--banner-end, #1d4ed8)); }
+    .compact-header { max-height: 0; opacity: 0; overflow: hidden; transition: max-height .35s ease, opacity .25s ease; }
+    .hero-visual { max-height: 600px; opacity: 1; overflow: hidden; transition: max-height .4s ease, opacity .3s ease, transform .4s ease; }
+    #businessCard.is-compact .compact-header { max-height: 68px; opacity: 1; }
+    #businessCard.is-compact .hero-visual { max-height: 0; opacity: 0; transform: translateY(-12px); }
+    @media (prefers-reduced-motion: reduce) {
+      .compact-header, .hero-visual { transition: none; }
+    }
   </style>
 </head>
 <body class="min-h-screen bg-slate-50 text-slate-900">
@@ -37,29 +45,46 @@
       <p id="errorText" class="mt-2 leading-6 text-slate-600">Сілтемені тексеріп, қайта кіріп көріңіз.</p>
     </section>
     <div id="languageSwitcher" class="mb-3 hidden justify-end gap-2" aria-label="Тілді таңдау"></div>
-    <article id="businessCard" class="hidden overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-xl shadow-slate-200/70">
-      <div class="card-gradient h-2.5"></div>
+    <article id="businessCard" class="hidden rounded-3xl border border-slate-200 bg-white shadow-xl shadow-slate-200/70">
+      <div id="compactHeader" class="compact-header sticky top-0 z-30 rounded-t-3xl border-b border-slate-100 bg-white/95 backdrop-blur">
+        <div class="flex h-[68px] items-center gap-3 px-5">
+          <div class="card-tint relative grid h-10 w-10 shrink-0 place-items-center overflow-hidden rounded-full font-black card-text">
+            <span id="compactMark">QR</span><img id="compactLogo" class="absolute inset-0 hidden h-full w-full object-cover" alt="">
+          </div>
+          <span id="compactName" class="truncate text-base font-bold"></span>
+        </div>
+      </div>
       <div class="p-6 sm:p-8">
-        <div class="card-tint relative flex h-16 w-16 items-center justify-center overflow-hidden rounded-2xl text-2xl font-black card-text"><span id="businessMark">QR</span><img id="businessLogo" class="absolute inset-0 hidden h-full w-full object-cover" alt="Бизнес логотипі"></div>
-        <p id="eyebrow" class="mt-6 text-xs font-bold uppercase tracking-[.18em] card-text">БИЗНЕС ВИЗИТКАСЫ</p>
-        <h1 id="businessName" class="mt-2 break-words text-3xl font-black leading-tight tracking-tight sm:text-4xl"></h1>
+        <div id="heroVisual" class="hero-visual">
+          <div id="bannerBackdrop" class="banner-fallback relative -mx-6 -mt-6 h-56 overflow-hidden sm:-mx-8 sm:-mt-8 sm:h-64">
+            <img id="bannerImage" class="absolute inset-0 hidden h-full w-full object-cover" alt="">
+            <div class="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-black/10"></div>
+          </div>
+          <div class="relative -mt-12 flex justify-center">
+            <div class="card-tint relative grid h-24 w-24 place-items-center overflow-hidden rounded-full border-4 border-white text-3xl font-black shadow-lg card-text">
+              <span id="businessMark">QR</span><img id="businessLogo" class="absolute inset-0 hidden h-full w-full object-cover" alt="Бизнес логотипі">
+            </div>
+          </div>
+          <p id="eyebrow" class="mt-4 text-center text-xs font-bold uppercase tracking-[.18em] card-text">БИЗНЕС ВИЗИТКАСЫ</p>
+          <h1 id="businessName" class="mt-2 break-words text-center text-3xl font-black leading-tight tracking-tight sm:text-4xl"></h1>
+        </div>
         <p id="description" class="mt-3 whitespace-pre-line break-words leading-7 text-slate-600"></p>
         <p id="tagline" class="mt-2 whitespace-pre-line break-words font-semibold card-text"></p>
         <div class="mt-7 space-y-3">
           <button id="copyKaspi" type="button" class="card-gradient card-ring hidden min-h-12 w-full rounded-xl px-4 py-3 text-left font-semibold text-white transition hover:opacity-90">
             <span class="flex items-center justify-between gap-3"><span id="kaspiLabel">Kaspi нөмірі</span><span id="kaspiNumber" class="break-all text-right text-sm font-medium"></span></span>
           </button>
+          <a id="whatsappLink" class="card-ring hidden min-h-12 w-full items-center justify-between rounded-xl border border-slate-200 px-4 py-3 font-semibold transition hover:bg-slate-50" target="_blank" rel="noopener"><span id="whatsappLabel">WhatsApp арқылы жазу</span><span aria-hidden="true" class="text-lg">↗</span></a>
+          <a id="instagramLink" class="card-ring hidden min-h-12 w-full items-center justify-between rounded-xl border border-slate-200 px-4 py-3 font-semibold transition hover:bg-slate-50" target="_blank" rel="noopener"><span id="instagramLabel">Instagram парақшасы</span><span aria-hidden="true" class="text-lg">↗</span></a>
+          <a id="twogisLink" class="card-ring hidden min-h-12 w-full items-center justify-between rounded-xl border border-slate-200 px-4 py-3 font-semibold transition hover:bg-slate-50" target="_blank" rel="noopener"><span id="twogisLabel">2GIS-тен табу</span><span aria-hidden="true" class="text-lg">↗</span></a>
+          <a id="telegramLink" class="card-ring hidden min-h-12 w-full items-center justify-between rounded-xl border border-slate-200 px-4 py-3 font-semibold transition hover:bg-slate-50" target="_blank" rel="noopener"><span id="telegramLabel">Telegram арқылы байланысу</span><span aria-hidden="true" class="text-lg">↗</span></a>
           <a id="kaspiPayLink" class="hidden min-h-12 w-full items-center gap-3 rounded-xl bg-slate-600 px-4 py-3 font-semibold text-white transition hover:bg-slate-700" target="_blank" rel="noopener">
             <span aria-hidden="true" class="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-white text-lg font-black text-slate-700">K</span>
             <span id="kaspiPayLabel">Kaspi Pay арқылы төлеу</span><span aria-hidden="true" class="ml-auto text-lg">↗</span>
           </a>
           <a id="tiktokLink" class="card-ring hidden min-h-12 w-full items-center justify-between rounded-xl border border-slate-200 px-4 py-3 font-semibold transition hover:bg-slate-50" target="_blank" rel="noopener"><span id="tiktokLabel">TikTok парақшасы</span><span aria-hidden="true" class="text-lg">↗</span></a>
-          <a id="whatsappLink" class="card-ring hidden min-h-12 w-full items-center justify-between rounded-xl border border-slate-200 px-4 py-3 font-semibold transition hover:bg-slate-50" target="_blank" rel="noopener"><span id="whatsappLabel">WhatsApp арқылы жазу</span><span aria-hidden="true" class="text-lg">↗</span></a>
           <a id="whatsappGroupLink" class="card-ring hidden min-h-12 w-full items-center justify-between rounded-xl border border-slate-200 px-4 py-3 font-semibold transition hover:bg-slate-50" target="_blank" rel="noopener"><span id="whatsappGroupLabel">WhatsApp тобына қосылу</span><span aria-hidden="true" class="text-lg">↗</span></a>
           <a id="facebookLink" class="card-ring hidden min-h-12 w-full items-center justify-between rounded-xl border border-slate-200 px-4 py-3 font-semibold transition hover:bg-slate-50" target="_blank" rel="noopener"><span id="facebookLabel">Facebook парақшасы</span><span aria-hidden="true" class="text-lg">↗</span></a>
-          <a id="instagramLink" class="card-ring hidden min-h-12 w-full items-center justify-between rounded-xl border border-slate-200 px-4 py-3 font-semibold transition hover:bg-slate-50" target="_blank" rel="noopener"><span id="instagramLabel">Instagram парақшасы</span><span aria-hidden="true" class="text-lg">↗</span></a>
-          <a id="twogisLink" class="card-ring hidden min-h-12 w-full items-center justify-between rounded-xl border border-slate-200 px-4 py-3 font-semibold transition hover:bg-slate-50" target="_blank" rel="noopener"><span id="twogisLabel">2GIS-тен табу</span><span aria-hidden="true" class="text-lg">↗</span></a>
-          <a id="telegramLink" class="card-ring hidden min-h-12 w-full items-center justify-between rounded-xl border border-slate-200 px-4 py-3 font-semibold transition hover:bg-slate-50" target="_blank" rel="noopener"><span id="telegramLabel">Telegram арқылы байланысу</span><span aria-hidden="true" class="text-lg">↗</span></a>
         </div>
         <p id="copyMessage" class="mt-3 min-h-5 text-center text-sm text-emerald-700" role="status"></p>
         <section id="wifiSection" class="mt-7 hidden border-t border-slate-100 pt-6">
@@ -210,7 +235,10 @@
         byId("description").textContent = localizedText(language, "d");
         byId("tagline").textContent = localizedText(language, "tagline") || (language === "ru" ? "Мы рядом!" : language === "en" ? "We are everywhere!" : "Біз барлық жерде!");
         byId("eyebrow").textContent = text.eyebrow;
-        byId("businessMark").textContent = (localizedText(language, "n") || "QR").trim().slice(0, 2).toLocaleUpperCase(language);
+        const initials = (localizedText(language, "n") || "QR").trim().slice(0, 2).toLocaleUpperCase(language);
+        byId("businessMark").textContent = initials;
+        byId("compactMark").textContent = initials;
+        byId("compactName").textContent = localizedText(language, "n") || "Бизнес парақшасы";
         document.title = `${byId("businessName").textContent} — ${text.brand}`;
       }
 
@@ -253,6 +281,60 @@
     function reveal(sectionId) {
       byId("loading").classList.add("hidden");
       byId(sectionId).classList.remove("hidden");
+    }
+
+    function setSecureImage(element, value, onLoad, onError) {
+      if (typeof value !== "string" || !value) return;
+      try {
+        const url = new URL(value);
+        if (url.protocol !== "https:" || url.username || url.password) return;
+        element.addEventListener("load", () => onLoad?.(), { once: true });
+        element.addEventListener("error", () => onError?.(), { once: true });
+        element.src = url.href;
+      } catch (error) {
+        console.warn("Жарамсыз сурет сілтемесі көрсетілмеді.", error);
+      }
+    }
+
+    function configureBrandImages(data) {
+      setSecureImage(byId("businessLogo"), data.logo, () => {
+        byId("businessMark").classList.add("invisible");
+        byId("businessLogo").classList.remove("hidden");
+      }, () => {
+        byId("businessLogo").classList.add("hidden");
+        byId("businessMark").classList.remove("invisible");
+      });
+      setSecureImage(byId("compactLogo"), data.logo, () => {
+        byId("compactMark").classList.add("invisible");
+        byId("compactLogo").classList.remove("hidden");
+      }, () => {
+        byId("compactLogo").classList.add("hidden");
+        byId("compactMark").classList.remove("invisible");
+      });
+
+      setSecureImage(byId("bannerImage"), data.banner, () => {
+        byId("bannerImage").classList.remove("hidden");
+      }, () => {
+        byId("bannerImage").classList.add("hidden");
+      });
+    }
+
+    function configureCompactHeader() {
+      let scheduled = false;
+      const update = () => {
+        scheduled = false;
+        const hero = byId("businessCard");
+        if (!hero.classList.contains("hidden")) {
+          hero.classList.toggle("is-compact", byId("heroVisual").getBoundingClientRect().bottom < 100);
+        }
+      };
+      window.addEventListener("scroll", () => {
+        if (scheduled) return;
+        scheduled = true;
+        window.requestAnimationFrame(update);
+      }, { passive: true });
+      window.addEventListener("resize", update, { passive: true });
+      update();
     }
 
     function setSafeLink(element, value) {
@@ -408,26 +490,10 @@
             const theme = themes[data.c] || themes.blue;
             document.documentElement.style.setProperty("--accent", theme.accent);
             document.documentElement.style.setProperty("--accent-dark", theme.dark);
+            document.documentElement.style.setProperty("--banner-start", theme.accent);
+            document.documentElement.style.setProperty("--banner-end", theme.dark);
             applyLanguage(activeLanguage);
-            if (typeof data.logo === "string" && data.logo) {
-              try {
-                const logoUrl = new URL(data.logo);
-                if (logoUrl.protocol === "https:") {
-                  const logo = byId("businessLogo");
-                  logo.addEventListener("load", () => {
-                    byId("businessMark").classList.add("invisible");
-                    logo.classList.remove("hidden");
-                  }, { once: true });
-                  logo.addEventListener("error", () => {
-                    logo.classList.add("hidden");
-                    byId("businessMark").classList.remove("invisible");
-                  }, { once: true });
-                  logo.src = logoUrl.href;
-                }
-              } catch (error) {
-                console.warn("Жарамсыз логотип сілтемесі көрсетілмеді.", error);
-              }
-            }
+            configureBrandImages(data);
             if (data.k) {
               byId("kaspiNumber").textContent = data.k;
               byId("copyKaspi").classList.remove("hidden");
@@ -503,6 +569,7 @@
               }
             }
             reveal("businessCard");
+            configureCompactHeader();
           }
         }
       } catch (error) {
