@@ -70,6 +70,13 @@
         </div>
         <p id="description" class="mt-3 whitespace-pre-line break-words leading-7 text-slate-600"></p>
         <p id="tagline" class="mt-2 whitespace-pre-line break-words font-semibold card-text"></p>
+        <section id="menuSection" class="mt-7 hidden border-t border-slate-100 pt-6">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <h2 id="menuTitle" class="text-xl font-bold">Мәзір</h2>
+            <a id="menuExternalLink" class="hidden rounded-xl card-button px-4 py-2.5 text-sm font-semibold text-white hover:opacity-90" target="_blank" rel="noopener">Толық мәзір</a>
+          </div>
+          <div id="menuItems" class="mt-4 space-y-3"></div>
+        </section>
         <div class="mt-7 space-y-3">
           <button id="copyKaspi" type="button" class="card-gradient card-ring hidden min-h-12 w-full rounded-xl px-4 py-3 text-left font-semibold text-white transition hover:opacity-90">
             <span class="flex items-center justify-between gap-3"><span id="kaspiLabel">Kaspi нөмірі</span><span id="kaspiNumber" class="break-all text-right text-sm font-medium"></span></span>
@@ -138,6 +145,7 @@
         loadError: "Деректерді жүктеу мүмкін болмады. Интернетті және Firebase баптауларын тексеріңіз.", language: "Тілді таңдау",
         altLogo: "Бизнес логотипі", eyebrow: "ҚОШ КЕЛДІҢІЗ", kaspi: "Kaspi нөмірі",
         kaspiPay: "Kaspi Pay арқылы төлеу", tiktok: "TikTok парақшасы",
+        menu: "Мәзір", fullMenu: "Толық мәзір",
         whatsapp: "WhatsApp арқылы жазу", whatsappGroup: "WhatsApp тобына қосылу", facebook: "Facebook парақшасы",
         instagram: "Instagram парақшасы", twogis: "2GIS-тен табу",
         telegram: "Telegram арқылы байланысу", kaspiCopied: "Kaspi нөмірі көшірілді.",
@@ -157,6 +165,7 @@
         loadError: "Не удалось загрузить данные. Проверьте интернет и настройки Firebase.", language: "Выбрать язык",
         altLogo: "Логотип бизнеса", eyebrow: "ДОБРО ПОЖАЛОВАТЬ", kaspi: "Номер Kaspi",
         kaspiPay: "Оплатить через Kaspi Pay", tiktok: "Страница TikTok",
+        menu: "Меню", fullMenu: "Полное меню",
         whatsapp: "Написать в WhatsApp", whatsappGroup: "Группа WhatsApp", facebook: "Страница Facebook",
         instagram: "Страница Instagram", twogis: "Найти в 2GIS",
         telegram: "Связаться в Telegram", kaspiCopied: "Номер Kaspi скопирован.",
@@ -176,6 +185,7 @@
         loadError: "Could not load the data. Check your internet connection and Firebase settings.", language: "Choose language",
         altLogo: "Business logo", eyebrow: "WELCOME", kaspi: "Kaspi number",
         kaspiPay: "Pay with Kaspi Pay", tiktok: "TikTok page",
+        menu: "Menu", fullMenu: "Full menu",
         whatsapp: "Message on WhatsApp", whatsappGroup: "Join WhatsApp group", facebook: "Facebook page",
         instagram: "Instagram page", twogis: "Find on 2GIS",
         telegram: "Contact on Telegram", kaspiCopied: "Kaspi number copied.",
@@ -212,6 +222,8 @@
       byId("businessMark").setAttribute("aria-label", text.altLogo);
       byId("businessLogo").alt = text.altLogo;
       byId("eyebrow").textContent = text.eyebrow;
+      byId("menuTitle").textContent = text.menu;
+      byId("menuExternalLink").textContent = text.fullMenu;
       byId("kaspiLabel").textContent = text.kaspi;
       byId("kaspiPayLabel").textContent = text.kaspiPay;
       byId("tiktokLabel").textContent = text.tiktok;
@@ -352,6 +364,68 @@
         element.classList.add("flex");
       } catch (error) {
         console.warn("Жарамсыз сыртқы сілтеме көрсетілмеді.", error);
+      }
+    }
+
+    function renderMenu(data) {
+      const section = byId("menuSection");
+      section.classList.add("hidden");
+      byId("menuItems").replaceChildren();
+      byId("menuExternalLink").classList.add("hidden");
+      if (data.menuEnabled !== true) return;
+
+      section.classList.remove("hidden");
+      if (typeof data.menuUrl === "string" && data.menuUrl) {
+        try {
+          const url = new URL(data.menuUrl);
+          if (url.protocol === "https:" && !url.username && !url.password) {
+            byId("menuExternalLink").href = url.href;
+            byId("menuExternalLink").classList.remove("hidden");
+          }
+        } catch (error) {
+          console.warn("Жарамсыз мәзір сілтемесі көрсетілмеді.", error);
+        }
+      }
+
+      if (!Array.isArray(data.menuItems)) return;
+      for (const item of data.menuItems.slice(0, 50)) {
+        if (!item || typeof item !== "object" || Array.isArray(item)) continue;
+        const category = typeof item.category === "string" ? item.category.trim().slice(0, 60) : "";
+        const name = typeof item.name === "string" ? item.name.trim().slice(0, 100) : "";
+        const price = typeof item.price === "string" || typeof item.price === "number" ? String(item.price).trim().slice(0, 40) : "";
+        const description = typeof item.description === "string" ? item.description.trim().slice(0, 240) : "";
+        if (!category && !name && !price && !description) continue;
+
+        const row = document.createElement("article");
+        row.className = "rounded-xl border border-slate-200 bg-white p-4";
+        if (category) {
+          const categoryLabel = document.createElement("p");
+          categoryLabel.className = "text-xs font-semibold uppercase tracking-wide card-text";
+          categoryLabel.textContent = category;
+          row.append(categoryLabel);
+        }
+        const heading = document.createElement("div");
+        heading.className = "mt-1 flex items-start justify-between gap-3";
+        if (name) {
+          const title = document.createElement("h3");
+          title.className = "font-bold";
+          title.textContent = name;
+          heading.append(title);
+        }
+        if (price) {
+          const priceLabel = document.createElement("p");
+          priceLabel.className = "shrink-0 font-bold text-slate-900";
+          priceLabel.textContent = price;
+          heading.append(priceLabel);
+        }
+        if (heading.childElementCount) row.append(heading);
+        if (description) {
+          const details = document.createElement("p");
+          details.className = "mt-2 whitespace-pre-line break-words text-sm leading-6 text-slate-600";
+          details.textContent = description;
+          row.append(details);
+        }
+        byId("menuItems").append(row);
       }
     }
 
@@ -499,6 +573,7 @@
             document.documentElement.style.setProperty("--banner-end", theme.dark);
             applyLanguage(activeLanguage);
             configureBrandImages(data);
+            renderMenu(data);
             if (data.k) {
               byId("kaspiNumber").textContent = data.k;
               byId("copyKaspi").classList.remove("hidden");
