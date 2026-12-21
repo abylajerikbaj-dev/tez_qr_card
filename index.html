@@ -65,6 +65,7 @@
             <label><span class="mb-1.5 block text-sm font-semibold">WhatsApp нөмірі *</span><input id="whatsapp" required inputmode="tel" maxlength="30" autocomplete="tel" class="w-full rounded-xl border border-slate-300 px-4 py-3 outline-none focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100" placeholder="+7 7XX XXX XX XX"></label>
             <label><span class="mb-1.5 block text-sm font-semibold">Instagram сілтемесі</span><input id="instagram" type="url" maxlength="300" class="w-full rounded-xl border border-slate-300 px-4 py-3 outline-none focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100" placeholder="https://instagram.com/атауы"></label>
             <label><span class="mb-1.5 block text-sm font-semibold">2GIS сілтемесі</span><input id="twogis" type="url" maxlength="500" class="w-full rounded-xl border border-slate-300 px-4 py-3 outline-none focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100" placeholder="https://2gis.kz/..."></label>
+            <label class="sm:col-span-2"><span class="mb-1.5 block text-sm font-semibold">Telegram сілтемесі немесе username</span><input id="telegram" type="text" maxlength="200" autocomplete="off" class="w-full rounded-xl border border-slate-300 px-4 py-3 outline-none focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100" placeholder="@username немесе https://t.me/username"></label>
             <label><span class="mb-1.5 block text-sm font-semibold">Қонақ Wi-Fi атауы (SSID)</span><input id="wifiSsid" maxlength="32" autocomplete="off" class="w-full rounded-xl border border-slate-300 px-4 py-3 outline-none focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100" placeholder="Мысалы: Cafe Guest"></label>
             <label><span class="mb-1.5 block text-sm font-semibold">Қонақ Wi-Fi паролі</span><input id="wifiPassword" type="text" maxlength="63" autocomplete="off" class="w-full rounded-xl border border-slate-300 px-4 py-3 outline-none focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100" placeholder="Wi-Fi желісінің паролі"></label>
             <label class="sm:col-span-2"><span class="mb-1.5 block text-sm font-semibold">Тақырып түсі</span><select id="themeColor" class="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 outline-none focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100"><option value="blue">Көк</option><option value="emerald">Жасыл</option></select></label>
@@ -209,6 +210,7 @@
       byId("whatsapp").value = data.w || "";
       byId("instagram").value = data.i || "";
       byId("twogis").value = data.g || "";
+      byId("telegram").value = data.t || "";
       byId("wifiSsid").value = data.ws || "";
       byId("wifiPassword").value = data.wp || "";
       byId("themeColor").value = data.c === "emerald" ? "emerald" : "blue";
@@ -220,6 +222,34 @@
       try { parsed = new URL(value); } catch { throw new Error(`${label}: сілтемені https:// арқылы толық енгізіңіз.`); }
       if (parsed.protocol !== "https:" && parsed.protocol !== "http:") throw new Error(`${label}: тек http немесе https сілтемесін қолданыңыз.`);
       return parsed.href;
+    }
+
+    function normalizeTelegramLink(value) {
+      const input = value.trim();
+      if (!input) return "";
+
+      let handle = input;
+      if (/^https?:\/\//i.test(input)) {
+        let url;
+        try {
+          url = new URL(input);
+        } catch {
+          throw new Error("Telegram сілтемесі жарамсыз. @username немесе t.me/username енгізіңіз.");
+        }
+        if (url.protocol !== "https:" || url.hostname.toLowerCase() !== "t.me"
+          || url.username || url.password || url.port || url.search || url.hash) {
+          throw new Error("Қауіпсіздік үшін тек https://t.me/ сілтемесін қолданыңыз.");
+        }
+        handle = url.pathname.replace(/^\/|\/$/g, "");
+      } else {
+        handle = handle.replace(/^t\.me\//i, "");
+        handle = handle.replace(/^@/, "");
+      }
+
+      if (!/^(?:[A-Za-z0-9_]{5,32}|\+[A-Za-z0-9_-]{1,128})$/.test(handle)) {
+        throw new Error("Telegram username немесе сілтемесі жарамсыз. Мысалы: @username, username немесе t.me/channel.");
+      }
+      return `https://t.me/${handle}`;
     }
 
     async function loadProfile(user) {
@@ -337,6 +367,7 @@
           w: byId("whatsapp").value.trim(),
           i: validOptionalUrl(byId("instagram").value.trim(), "Instagram"),
           g: validOptionalUrl(byId("twogis").value.trim(), "2GIS"),
+          t: normalizeTelegramLink(byId("telegram").value),
           ws: byId("wifiSsid").value.trim(),
           wp: byId("wifiPassword").value,
           c: byId("themeColor").value
