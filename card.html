@@ -12,6 +12,21 @@
     .card-accent { background: var(--accent, #2563eb); }
     .card-text { color: var(--accent, #2563eb); }
     .card-ring:focus { outline: 3px solid color-mix(in srgb, var(--accent, #2563eb) 25%, white); outline-offset: 2px; }
+    .brand-button { min-height: 48px; display: flex; align-items: center; gap: 12px; border-radius: 12px; padding: 10px 14px; color: white; font-weight: 700; text-decoration: none; box-shadow: 0 6px 18px rgba(15,23,42,.10); transition: transform .15s ease, filter .15s ease; }
+    .brand-button:hover { filter: brightness(.96); transform: translateY(-1px); }
+    .brand-button.hidden { display: none !important; }
+    .brand-button.flex { display: flex !important; }
+    .brand-button:focus-visible { outline: 3px solid rgba(37,99,235,.25); outline-offset: 2px; }
+    .brand-icon { width: 40px; height: 40px; flex: 0 0 40px; display: grid; place-items: center; border-radius: 50%; background: rgba(255,255,255,.96); box-shadow: 0 2px 8px rgba(15,23,42,.12); }
+    .brand-button.whatsapp, .brand-button.facebook { background: #1877f2; }
+    .brand-button.whatsapp-group { background: #25a9e0; }
+    .brand-button.telegram { background: #229ed9; }
+    .brand-button.kaspi { background: #ef3a43; }
+    .brand-button.twogis { background: #55b94d; }
+    .brand-button.tiktok { background: linear-gradient(135deg,#111827 0%,#111827 55%,#18181b 100%); }
+    .brand-button.halyk { background: #078b55; }
+    .brand-button.freedom { background: #76b900; }
+    .brand-button.instagram { background: linear-gradient(135deg,#833ab4,#fd1d1d,#fcb045); }
     .card-button { background: var(--accent, #2563eb); }
     .card-gradient { background: linear-gradient(135deg, var(--accent, #2563eb), var(--accent-dark, #1d4ed8)); }
     .card-tint { background: color-mix(in srgb, var(--accent, #2563eb) 10%, white); }
@@ -78,20 +93,21 @@
           <div id="menuItems" class="mt-4 space-y-3"></div>
         </section>
         <div class="mt-7 space-y-3">
-          <button id="copyKaspi" type="button" class="card-gradient card-ring hidden min-h-12 w-full rounded-xl px-4 py-3 text-left font-semibold text-white transition hover:opacity-90">
-            <span class="flex items-center justify-between gap-3"><span id="kaspiLabel">Kaspi нөмірі</span><span id="kaspiNumber" class="break-all text-right text-sm font-medium"></span></span>
+          <button id="copyKaspi" type="button" class="brand-button kaspi card-ring hidden w-full text-left">
+            <span aria-hidden="true" class="brand-icon text-lg font-black text-rose-500">K</span><span class="flex flex-1 items-center justify-between gap-3"><span id="kaspiLabel">Kaspi нөмірі</span><span id="kaspiNumber" class="break-all text-right text-sm font-medium"></span></span>
           </button>
-          <a id="whatsappLink" class="card-ring hidden min-h-12 w-full items-center justify-between rounded-xl border border-slate-200 px-4 py-3 font-semibold transition hover:bg-slate-50" target="_blank" rel="noopener"><span id="whatsappLabel">WhatsApp арқылы жазу</span><span aria-hidden="true" class="text-lg">↗</span></a>
-          <a id="instagramLink" class="card-ring hidden min-h-12 w-full items-center justify-between rounded-xl border border-slate-200 px-4 py-3 font-semibold transition hover:bg-slate-50" target="_blank" rel="noopener"><span id="instagramLabel">Instagram парақшасы</span><span aria-hidden="true" class="text-lg">↗</span></a>
-          <a id="twogisLink" class="card-ring hidden min-h-12 w-full items-center justify-between rounded-xl border border-slate-200 px-4 py-3 font-semibold transition hover:bg-slate-50" target="_blank" rel="noopener"><span id="twogisLabel">2GIS-тен табу</span><span aria-hidden="true" class="text-lg">↗</span></a>
-          <a id="telegramLink" class="card-ring hidden min-h-12 w-full items-center justify-between rounded-xl border border-slate-200 px-4 py-3 font-semibold transition hover:bg-slate-50" target="_blank" rel="noopener"><span id="telegramLabel">Telegram арқылы байланысу</span><span aria-hidden="true" class="text-lg">↗</span></a>
-          <a id="kaspiPayLink" class="hidden min-h-12 w-full items-center gap-3 rounded-xl bg-slate-600 px-4 py-3 font-semibold text-white transition hover:bg-slate-700" target="_blank" rel="noopener">
-            <span aria-hidden="true" class="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-white text-lg font-black text-slate-700">K</span>
-            <span id="kaspiPayLabel">Kaspi Pay арқылы төлеу</span><span aria-hidden="true" class="ml-auto text-lg">↗</span>
+          <a id="whatsappLink" class="brand-button whatsapp card-ring hidden w-full" target="_blank" rel="noopener"><span aria-hidden="true" class="brand-icon text-lg font-black text-blue-600">WA</span><span id="whatsappLabel" class="flex-1">WhatsApp арқылы жазу</span><span aria-hidden="true" class="ml-auto text-lg">↗</span></a>
+          <a id="instagramLink" class="brand-button instagram card-ring hidden w-full" target="_blank" rel="noopener"><span aria-hidden="true" class="brand-icon text-lg font-black text-pink-600">◎</span><span id="instagramLabel" class="flex-1">Instagram парақшасы</span><span aria-hidden="true" class="ml-auto text-lg">↗</span></a>
+          <a id="twogisLink" class="brand-button twogis card-ring hidden w-full" target="_blank" rel="noopener"><span aria-hidden="true" class="brand-icon text-sm font-black text-green-600">2GIS</span><span id="twogisLabel" class="flex-1">2GIS-тен табу</span><span aria-hidden="true" class="ml-auto text-lg">↗</span></a>
+          <a id="telegramLink" class="brand-button telegram card-ring hidden w-full" target="_blank" rel="noopener"><span aria-hidden="true" class="brand-icon text-xl text-sky-600">➤</span><span id="telegramLabel" class="flex-1">Telegram арқылы байланысу</span><span aria-hidden="true" class="ml-auto text-lg">↗</span></a>
+          <a id="kaspiPayLink" class="brand-button kaspi card-ring hidden w-full" target="_blank" rel="noopener">
+            <span aria-hidden="true" class="brand-icon text-lg font-black text-rose-500">K</span><span id="kaspiPayLabel" class="flex-1">Kaspi Pay арқылы төлеу</span><span aria-hidden="true" class="ml-auto text-lg">↗</span>
           </a>
-          <a id="tiktokLink" class="card-ring hidden min-h-12 w-full items-center justify-between rounded-xl border border-slate-200 px-4 py-3 font-semibold transition hover:bg-slate-50" target="_blank" rel="noopener"><span id="tiktokLabel">TikTok парақшасы</span><span aria-hidden="true" class="text-lg">↗</span></a>
-          <a id="whatsappGroupLink" class="card-ring hidden min-h-12 w-full items-center justify-between rounded-xl border border-slate-200 px-4 py-3 font-semibold transition hover:bg-slate-50" target="_blank" rel="noopener"><span id="whatsappGroupLabel">WhatsApp тобына қосылу</span><span aria-hidden="true" class="text-lg">↗</span></a>
-          <a id="facebookLink" class="card-ring hidden min-h-12 w-full items-center justify-between rounded-xl border border-slate-200 px-4 py-3 font-semibold transition hover:bg-slate-50" target="_blank" rel="noopener"><span id="facebookLabel">Facebook парақшасы</span><span aria-hidden="true" class="text-lg">↗</span></a>
+          <a id="halykLink" class="brand-button halyk card-ring hidden w-full" target="_blank" rel="noopener"><span aria-hidden="true" class="brand-icon text-sm font-black text-emerald-700">Halyk</span><span id="halykLabel" class="flex-1">Halyk Bank арқылы төлеу</span><span aria-hidden="true" class="ml-auto text-lg">↗</span></a>
+          <a id="freedomLink" class="brand-button freedom card-ring hidden w-full" target="_blank" rel="noopener"><span aria-hidden="true" class="brand-icon text-sm font-black text-lime-600">F</span><span id="freedomLabel" class="flex-1">Freedom Bank арқылы төлеу</span><span aria-hidden="true" class="ml-auto text-lg">↗</span></a>
+          <a id="tiktokLink" class="brand-button tiktok card-ring hidden w-full" target="_blank" rel="noopener"><span aria-hidden="true" class="brand-icon"><b class="text-slate-900">♪</b></span><span id="tiktokLabel" class="flex-1">TikTok парақшасы</span><span aria-hidden="true" class="ml-auto text-lg">↗</span></a>
+          <a id="whatsappGroupLink" class="brand-button whatsapp-group card-ring hidden w-full" target="_blank" rel="noopener"><span aria-hidden="true" class="brand-icon text-sky-600">●●</span><span id="whatsappGroupLabel" class="flex-1">WhatsApp тобына қосылу</span><span aria-hidden="true" class="ml-auto text-lg">↗</span></a>
+          <a id="facebookLink" class="brand-button facebook card-ring hidden w-full" target="_blank" rel="noopener"><span aria-hidden="true" class="brand-icon text-2xl font-black text-blue-600">f</span><span id="facebookLabel" class="flex-1">Facebook парақшасы</span><span aria-hidden="true" class="ml-auto text-lg">↗</span></a>
         </div>
         <p id="copyMessage" class="mt-3 min-h-5 text-center text-sm text-emerald-700" role="status"></p>
         <section id="wifiSection" class="mt-7 hidden border-t border-slate-100 pt-6">
@@ -443,6 +459,20 @@
       }
     }
 
+    function setPaymentLink(elementId, value) {
+      if (typeof value !== "string" || !value) return;
+      try {
+        const url = new URL(value);
+        if (url.protocol !== "https:" || url.username || url.password) return;
+        const link = byId(elementId);
+        link.href = url.href;
+        link.classList.remove("hidden");
+        link.classList.add("flex");
+      } catch (error) {
+        console.warn(`Жарамсыз төлем сілтемесі көрсетілмеді: ${elementId}`, error);
+      }
+    }
+
     function setTikTokLink(value) {
       if (typeof value !== "string" || !value) return;
       try {
@@ -589,6 +619,8 @@
               });
             }
             setKaspiPayLink(data.kp);
+            setPaymentLink("halykLink", data.h);
+            setPaymentLink("freedomLink", data.fr);
             setTikTokLink(data.tt);
             if (data.w) {
               const phone = String(data.w).replace(/\D/g, "");

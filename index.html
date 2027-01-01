@@ -63,6 +63,8 @@
             <label class="sm:col-span-2"><span class="mb-1.5 block text-sm font-semibold">Қысқаша сипаттама *</span><textarea id="description" required rows="3" maxlength="240" class="w-full resize-y rounded-xl border border-slate-300 px-4 py-3 outline-none transition focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100" placeholder="Біз туралы қысқаша жазыңыз"></textarea></label>
             <label><span class="mb-1.5 block text-sm font-semibold">Kaspi нөмірі *</span><input id="kaspi" required inputmode="tel" maxlength="30" autocomplete="tel" class="w-full rounded-xl border border-slate-300 px-4 py-3 outline-none focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100" placeholder="+7 7XX XXX XX XX"></label>
             <label><span class="mb-1.5 block text-sm font-semibold">Kaspi Pay төлем сілтемесі</span><input id="kaspiPay" type="url" maxlength="1000" inputmode="url" autocomplete="url" class="w-full rounded-xl border border-slate-300 px-4 py-3 outline-none focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100" placeholder="https://..."></label>
+            <label><span class="mb-1.5 block text-sm font-semibold">Halyk Bank төлем сілтемесі</span><input id="halyk" type="url" maxlength="1000" inputmode="url" autocomplete="url" class="w-full rounded-xl border border-slate-300 px-4 py-3 outline-none focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100" placeholder="https://..."></label>
+            <label><span class="mb-1.5 block text-sm font-semibold">Freedom Bank төлем сілтемесі</span><input id="freedom" type="url" maxlength="1000" inputmode="url" autocomplete="url" class="w-full rounded-xl border border-slate-300 px-4 py-3 outline-none focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100" placeholder="https://..."></label>
             <label><span class="mb-1.5 block text-sm font-semibold">TikTok username немесе сілтеме</span><input id="tiktok" type="text" maxlength="500" inputmode="url" autocomplete="url" class="w-full rounded-xl border border-slate-300 px-4 py-3 outline-none focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100" placeholder="@username немесе https://www.tiktok.com/@username"></label>
             <label><span class="mb-1.5 block text-sm font-semibold">WhatsApp нөмірі *</span><input id="whatsapp" required inputmode="tel" maxlength="30" autocomplete="tel" class="w-full rounded-xl border border-slate-300 px-4 py-3 outline-none focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100" placeholder="+7 7XX XXX XX XX"></label>
             <label><span class="mb-1.5 block text-sm font-semibold">WhatsApp тобы немесе қауымдастығы</span><input id="whatsappGroup" type="url" maxlength="500" inputmode="url" autocomplete="url" class="w-full rounded-xl border border-slate-300 px-4 py-3 outline-none focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100" placeholder="https://chat.whatsapp.com/..."></label>
@@ -231,6 +233,8 @@
       const badges = [];
       if (data.k) badges.push({ icon: "₸", label: "Kaspi" });
       if (data.kp) badges.push({ icon: "K", label: "Kaspi Pay", iconStyle: "kaspiPay" });
+      if (data.h) badges.push({ icon: "H", label: "Halyk Bank" });
+      if (data.fr) badges.push({ icon: "F", label: "Freedom Bank" });
       if (data.tt) badges.push({ icon: "♪", label: "TikTok", iconStyle: "tiktok" });
       if (data.w) badges.push({ icon: "W", label: "WhatsApp" });
       if (data.wg) badges.push({ icon: "W+", label: "WhatsApp тобы" });
@@ -288,6 +292,8 @@
       byId("description").value = data.d || "";
       byId("kaspi").value = data.k || "";
       byId("kaspiPay").value = data.kp || "";
+      byId("halyk").value = data.h || "";
+      byId("freedom").value = data.fr || "";
       byId("tiktok").value = data.tt || "";
       byId("whatsapp").value = data.w || "";
       byId("whatsappGroup").value = data.wg || "";
@@ -609,7 +615,13 @@
     async function loadProfile(user) {
       const ref = doc(db, "cards", user.uid);
       const snapshot = await getDoc(ref);
-      customerData = snapshot.exists() ? snapshot.data() : null;
+      let cachedData = null;
+      try {
+        cachedData = JSON.parse(localStorage.getItem(`tezQrCard.profile.${user.uid}`) || "null");
+      } catch (error) {
+        console.warn("Жергілікті профиль дерегін оқу мүмкін болмады.", error);
+      }
+      customerData = snapshot.exists() ? snapshot.data() : cachedData;
       fillForm(customerData || {});
       if (customerData) {
         renderStatus(customerData.active === true);
@@ -735,6 +747,8 @@
           d: byId("description").value.trim(),
           k: byId("kaspi").value.trim(),
           kp: validOptionalHttpsUrl(byId("kaspiPay").value.trim(), "Kaspi Pay"),
+          h: validOptionalHttpsUrl(byId("halyk").value.trim(), "Halyk Bank"),
+          fr: validOptionalHttpsUrl(byId("freedom").value.trim(), "Freedom Bank"),
           tt: normalizeTikTokLink(byId("tiktok").value),
           w: byId("whatsapp").value.trim(),
           wg: validWhatsAppGroupUrl(byId("whatsappGroup").value.trim()),
@@ -768,6 +782,11 @@
           await setDoc(ref, profile, { merge: true });
         }
         await loadProfile(signedInUser);
+        try {
+          localStorage.setItem(`tezQrCard.profile.${signedInUser.uid}`, JSON.stringify(documentData.active === false ? { ...profile, active: false } : profile));
+        } catch (error) {
+          console.warn("Профильді localStorage-те сақтау мүмкін болмады.", error);
+        }
         message.textContent = "Деректер сәтті сақталды.";
         message.classList.remove("text-rose-600");
         message.classList.add("text-emerald-700");
