@@ -4,6 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f8fafc">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="QR Визитка">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
   <title>QR Визитка — бизнесіңізге онлайн парақша</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
@@ -36,6 +41,7 @@
           <span class="rounded-xl border border-slate-200 bg-white px-3 py-2">✓ Телефоннан басқару</span>
         </div>
         <a href="./personal-card.html" class="mt-6 inline-flex min-h-12 items-center gap-3 rounded-xl bg-indigo-600 px-5 py-3 font-semibold text-white shadow-sm transition hover:bg-indigo-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"><span>Жеке визитка</span><span class="rounded-lg bg-white/15 px-2 py-1 text-xs">85×55 мм</span></a>
+        <button id="installAppButton" type="button" class="mt-3 hidden min-h-12 items-center rounded-xl border border-indigo-200 bg-white px-5 py-3 font-semibold text-indigo-700 shadow-sm transition hover:bg-indigo-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600">Қолданбаны орнату</button>
       </div>
       <div class="glass rounded-3xl border border-slate-200 p-5 shadow-xl shadow-slate-200/60 sm:p-7">
         <div class="flex items-start justify-between gap-4">
@@ -182,6 +188,74 @@
       </div>
     </div>
   </dialog>
+
+  <dialog id="iosInstallDialog" class="m-auto w-[calc(100%-2rem)] max-w-sm rounded-2xl p-0 shadow-2xl backdrop:bg-slate-950/60">
+    <div class="p-5">
+      <div class="flex items-start justify-between gap-4">
+        <div>
+          <h2 class="text-lg font-bold">Басты экранға қосу</h2>
+          <p class="mt-2 text-sm leading-6 text-slate-600">Safari-дегі «Бөлісу» түймесін басып, «Басты экранға қосу» пәрменін таңдаңыз.</p>
+        </div>
+        <button id="closeIosInstallDialog" type="button" class="rounded-lg px-2 py-1 text-xl leading-none text-slate-500 hover:bg-slate-100" aria-label="Терезені жабу">×</button>
+      </div>
+    </div>
+  </dialog>
+
+  <script>
+    const installAppButton = document.getElementById("installAppButton");
+    const iosInstallDialog = document.getElementById("iosInstallDialog");
+    const closeIosInstallDialog = document.getElementById("closeIosInstallDialog");
+    const userAgent = window.navigator.userAgent;
+    const isIosDevice = /iPad|iPhone|iPod/.test(userAgent)
+      || (window.navigator.platform === "MacIntel" && window.navigator.maxTouchPoints > 1);
+    const isIosSafari = isIosDevice && !/CriOS|FxiOS|EdgiOS|OPiOS/.test(userAgent);
+    const isStandalone = window.matchMedia("(display-mode: standalone)").matches
+      || window.navigator.standalone === true;
+    let deferredInstallPrompt = null;
+
+    if (isIosSafari && !isStandalone) {
+      installAppButton.classList.remove("hidden");
+      installAppButton.classList.add("inline-flex");
+    }
+
+    window.addEventListener("beforeinstallprompt", (event) => {
+      event.preventDefault();
+      deferredInstallPrompt = event;
+      if (!isStandalone) {
+        installAppButton.classList.remove("hidden");
+        installAppButton.classList.add("inline-flex");
+      }
+    });
+
+    installAppButton.addEventListener("click", async () => {
+      if (isIosSafari) {
+        iosInstallDialog.showModal();
+        return;
+      }
+      if (!deferredInstallPrompt) return;
+
+      const promptEvent = deferredInstallPrompt;
+      deferredInstallPrompt = null;
+      await promptEvent.prompt();
+      await promptEvent.userChoice;
+      installAppButton.classList.add("hidden");
+      installAppButton.classList.remove("inline-flex");
+    });
+
+    closeIosInstallDialog.addEventListener("click", () => iosInstallDialog.close());
+    window.addEventListener("appinstalled", () => {
+      deferredInstallPrompt = null;
+      installAppButton.classList.add("hidden");
+      installAppButton.classList.remove("inline-flex");
+    });
+
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js")
+          .catch((error) => console.error("Қолданбаны офлайн қолдауын қосу мүмкін болмады.", error));
+      });
+    }
+  </script>
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
