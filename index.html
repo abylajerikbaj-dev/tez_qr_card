@@ -16,9 +16,29 @@
     body { font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
     .glass { background: rgba(255,255,255,.88); backdrop-filter: blur(14px); }
     input, textarea { font-size: 16px; }
+    body[data-page-background-tone="dark"] main > section:first-child > div:first-child h1,
+    body[data-page-background-tone="dark"] main > section:first-child > div:first-child > p { color: #f8fafc; }
+    body[data-page-background-tone="dark"] main > section:first-child > div:first-child h1 span { color: #e0e7ff; }
   </style>
 </head>
 <body class="min-h-screen bg-slate-50 text-slate-900">
+  <section class="mx-auto mt-4 max-w-6xl rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:mx-6 sm:flex sm:items-center sm:justify-between sm:gap-6 lg:mx-auto" aria-labelledby="pageBackgroundTitle">
+    <div>
+      <h2 id="pageBackgroundTitle" class="text-sm font-bold text-slate-900">Бет фоны</h2>
+      <p class="mt-1 text-xs text-slate-600">Өзіңізге ұнаған түсті таңдаңыз.</p>
+    </div>
+    <div class="mt-3 flex flex-wrap items-center gap-2 sm:mt-0">
+      <label for="pageBackgroundColor" class="sr-only">Фон түсін таңдау</label>
+      <input id="pageBackgroundColor" type="color" value="#f8fafc" class="h-10 w-12 cursor-pointer rounded-lg border border-slate-300 bg-white p-1" aria-label="Кез келген фон түсін таңдау">
+      <button type="button" data-page-background="#f8fafc" class="rounded-lg border border-slate-300 px-3 py-2 text-xs font-semibold text-slate-800" aria-label="Ашық сұр фон">Ашық</button>
+      <button type="button" data-page-background="#eff6ff" class="rounded-lg border border-slate-300 px-3 py-2 text-xs font-semibold text-slate-800" aria-label="Көкшіл фон">Көкшіл</button>
+      <button type="button" data-page-background="#ecfdf5" class="rounded-lg border border-slate-300 px-3 py-2 text-xs font-semibold text-slate-800" aria-label="Жасыл фон">Жасыл</button>
+      <button type="button" data-page-background="#fff1f2" class="rounded-lg border border-slate-300 px-3 py-2 text-xs font-semibold text-slate-800" aria-label="Қызғылт фон">Қызғылт</button>
+      <button type="button" data-page-background="#0f172a" class="rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-xs font-semibold text-white" aria-label="Қою фон">Қою</button>
+      <button id="resetPageBackground" type="button" class="rounded-lg border border-slate-300 px-3 py-2 text-xs font-semibold text-slate-800">Бастапқы фон</button>
+    </div>
+    <p id="pageBackgroundMessage" class="sr-only" role="status" aria-live="polite"></p>
+  </section>
   <header class="border-b border-slate-200/80 bg-white">
     <div class="mx-auto flex max-w-6xl items-center justify-between px-4 py-4 sm:px-6">
       <a href="./index.html" class="flex items-center gap-3" aria-label="QR Визитка басты бет">
@@ -1505,6 +1525,63 @@
         showError(byId("saveMessage"), error, "Парақша деректерін жүктеу мүмкін болмады. Firebase баптауларын тексеріңіз.");
       }
     });
+  </script>
+  <script>
+    (() => {
+      const storageKey = "tezQrCard.pageBackgroundColor";
+      const defaultColor = "#f8fafc";
+      const colorPicker = document.getElementById("pageBackgroundColor");
+      const message = document.getElementById("pageBackgroundMessage");
+      const themeColorMeta = document.querySelector('meta[name="theme-color"]');
+
+      function applyPageBackground(color) {
+        document.body.style.backgroundColor = color;
+        colorPicker.value = color;
+        const hex = color.slice(1);
+        const luminance = [0, 2, 4].reduce((sum, offset) => {
+          const channel = parseInt(hex.slice(offset, offset + 2), 16) / 255;
+          const linear = channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
+          return sum + linear * [0.2126, 0.7152, 0.0722][offset / 2];
+        }, 0);
+        document.body.dataset.pageBackgroundTone = luminance < 0.4 ? "dark" : "light";
+        document.body.style.color = luminance < 0.4 ? "#f8fafc" : "#0f172a";
+        themeColorMeta?.setAttribute("content", color);
+      }
+
+      try {
+        const savedColor = localStorage.getItem(storageKey);
+        if (savedColor && /^#[\da-f]{6}$/i.test(savedColor)) applyPageBackground(savedColor);
+      } catch (error) {
+        console.warn("Бет фонының сақталған түсін оқу мүмкін болмады.", error);
+        message.textContent = "Сақталған фон түсін оқу мүмкін болмады.";
+      }
+
+      function saveColor(color) {
+        applyPageBackground(color);
+        try {
+          localStorage.setItem(storageKey, color);
+          message.textContent = "Фон түсі сақталды.";
+        } catch (error) {
+          console.warn("Бет фонының түсін localStorage-те сақтау мүмкін болмады.", error);
+          message.textContent = "Фон өзгертілді, бірақ оны сақтау мүмкін болмады.";
+        }
+      }
+
+      colorPicker.addEventListener("input", () => saveColor(colorPicker.value));
+      document.querySelectorAll("[data-page-background]").forEach((button) => {
+        button.addEventListener("click", () => saveColor(button.dataset.pageBackground));
+      });
+      document.getElementById("resetPageBackground").addEventListener("click", () => {
+        applyPageBackground(defaultColor);
+        try {
+          localStorage.removeItem(storageKey);
+          message.textContent = "Бастапқы фон қалпына келтірілді.";
+        } catch (error) {
+          console.warn("Сақталған фон түсін өшіру мүмкін болмады.", error);
+          message.textContent = "Бастапқы фон орнатылды, бірақ сақталған түс өшірілмеді.";
+        }
+      });
+    })();
   </script>
 </body>
 </html>
