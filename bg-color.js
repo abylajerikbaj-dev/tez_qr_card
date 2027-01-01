@@ -1,5 +1,5 @@
 (() => {
-  const DEFAULT_COLOR = "#f8fafc";
+  const DEFAULT_COLOR = "#ffffff";
   const STORAGE_KEY = "tez_qr_card.page_bg_color";
   const PRESETS = [
     { color: "#f8fafc", label: "Ашық сұр" },
@@ -21,18 +21,15 @@
   function initializeBackgroundControls() {
     if (!document.body) return;
 
-    const themeColor = document.querySelector('meta[name="theme-color"]') || document.head.appendChild(Object.assign(document.createElement("meta"), {
-      name: "theme-color",
-      content: DEFAULT_COLOR
-    }));
     const slot = document.querySelector("[data-bg-color-slot]");
     const showPanel = Boolean(slot);
+    const card = document.getElementById("businessCard");
     const panel = document.createElement("section");
-    panel.setAttribute("aria-label", "Бет фонының түсін баптау");
+    panel.setAttribute("aria-label", "Визитка карточкасының түсін баптау");
     panel.style.cssText = "position:static;box-sizing:border-box;width:100%;display:grid;gap:8px;padding:12px;border:1px solid #cbd5e1;border-radius:16px;background:#fff;color:#0f172a;box-shadow:0 4px 12px rgba(15,23,42,.08);font:14px/1.4 system-ui,sans-serif";
 
     const heading = document.createElement("strong");
-    heading.textContent = "Бет фоны";
+    heading.textContent = "Визитка фоны";
     panel.append(heading);
 
     const controls = document.createElement("div");
@@ -42,20 +39,20 @@
     const picker = document.createElement("input");
     picker.type = "color";
     picker.value = DEFAULT_COLOR;
-    picker.setAttribute("aria-label", "Фон түсін таңдау");
+    picker.setAttribute("aria-label", "Визитка фонының түсін таңдау");
     picker.style.cssText = "width:44px;height:36px;padding:0;border:0;background:transparent;cursor:pointer";
     pickerLabel.append(picker);
     controls.append(pickerLabel);
 
     const presets = document.createElement("div");
     presets.setAttribute("role", "group");
-    presets.setAttribute("aria-label", "Дайын фон түстері");
+    presets.setAttribute("aria-label", "Визиткаға арналған дайын фон түстері");
     presets.style.cssText = "display:flex;flex-wrap:wrap;gap:6px";
     const presetButtons = PRESETS.map(({ color, label }) => {
       const button = document.createElement("button");
       button.type = "button";
       button.title = label;
-      button.setAttribute("aria-label", `${label} фон`);
+      button.setAttribute("aria-label", `${label} визитка фоны`);
       button.setAttribute("aria-pressed", "false");
       button.style.cssText = `width:28px;height:28px;padding:0;border:1px solid #94a3b8;border-radius:50%;background:${color};cursor:pointer`;
       button.addEventListener("click", () => applyColor(color, true));
@@ -78,10 +75,11 @@
 
     function applyColor(color, save) {
       if (!/^#[0-9a-f]{6}$/i.test(color)) return;
-      document.body.style.backgroundColor = color;
-      document.body.dataset.backgroundContrast = hasDarkBackground(color) ? "dark" : "light";
+      if (card) {
+        card.style.backgroundColor = color;
+        card.dataset.backgroundContrast = hasDarkBackground(color) ? "dark" : "light";
+      }
       if (showPanel) picker.value = color;
-      themeColor.content = color;
       if (showPanel) {
         presetButtons.forEach(({ button, color: presetColor }) => {
           button.setAttribute("aria-pressed", String(presetColor === color.toLowerCase()));
@@ -90,10 +88,10 @@
       if (save) {
         try {
           localStorage.setItem(STORAGE_KEY, color.toLowerCase());
-          if (showPanel) status.textContent = "Фон түсі сақталды.";
+          if (showPanel) status.textContent = "Визитка фоны сақталды.";
         } catch (error) {
-          console.error("Фон түсін сақтау мүмкін болмады.", error);
-          if (showPanel) status.textContent = "Фон түсі сақталмады.";
+          console.error("Визитка фонын сақтау мүмкін болмады.", error);
+          if (showPanel) status.textContent = "Визитка фоны сақталмады.";
         }
       }
     }
@@ -104,10 +102,10 @@
         applyColor(DEFAULT_COLOR, false);
         try {
           localStorage.removeItem(STORAGE_KEY);
-          status.textContent = "Бастапқы фон қалпына келтірілді.";
+          status.textContent = "Визитка фоны қалпына келтірілді.";
         } catch (error) {
-          console.error("Сақталған фон түсін өшіру мүмкін болмады.", error);
-          status.textContent = "Бастапқы фон қойылды, бірақ сақтау дерегін өшіру мүмкін болмады.";
+          console.error("Сақталған визитка фонын өшіру мүмкін болмады.", error);
+          status.textContent = "Бастапқы түс қойылды, бірақ сақталған түс өшірілмеді.";
         }
       });
       slot.append(panel);
@@ -117,9 +115,9 @@
       const savedColor = localStorage.getItem(STORAGE_KEY);
       applyColor(savedColor && /^#[0-9a-f]{6}$/i.test(savedColor) ? savedColor : DEFAULT_COLOR, false);
     } catch (error) {
-      console.error("Сақталған фон түсін оқу мүмкін болмады.", error);
+      console.error("Сақталған визитка фонын оқу мүмкін болмады.", error);
       applyColor(DEFAULT_COLOR, false);
-      status.textContent = "Сақталған фон түсін оқу мүмкін болмады.";
+      if (showPanel) status.textContent = "Сақталған визитка фонын оқу мүмкін болмады.";
     }
   }
 
