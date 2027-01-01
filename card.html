@@ -94,7 +94,7 @@
         </section>
         <div class="mt-7 space-y-3">
           <button id="copyKaspi" type="button" class="brand-button kaspi card-ring hidden w-full text-left">
-            <span aria-hidden="true" class="brand-icon text-lg font-black text-rose-500">K</span><span class="flex flex-1 items-center justify-between gap-3"><span id="kaspiLabel">Kaspi нөмірі</span><span id="kaspiNumber" class="break-all text-right text-sm font-medium"></span></span>
+            <span aria-hidden="true" class="brand-icon text-lg font-black text-rose-500">K</span><span class="flex min-w-0 flex-1 flex-col gap-1 sm:flex-row sm:items-center sm:justify-between"><span id="kaspiLabel" class="min-w-0 max-w-full break-words leading-snug">Kaspi нөмірі</span><span class="min-w-0 max-w-full text-left text-sm font-medium sm:text-right"><span id="kaspiNumber" class="block break-all"></span><span id="kaspiHolderName" class="block break-words text-xs font-semibold"></span></span></span>
           </button>
           <a id="whatsappLink" class="brand-button whatsapp card-ring hidden w-full" target="_blank" rel="noopener"><span aria-hidden="true" class="brand-icon text-lg font-black text-blue-600">WA</span><span id="whatsappLabel" class="flex-1">WhatsApp арқылы жазу</span><span aria-hidden="true" class="ml-auto text-lg">↗</span></a>
           <a id="instagramLink" class="brand-button instagram card-ring hidden w-full" target="_blank" rel="noopener"><span aria-hidden="true" class="brand-icon text-lg font-black text-pink-600">◎</span><span id="instagramLabel" class="flex-1">Instagram парақшасы</span><span aria-hidden="true" class="ml-auto text-lg">↗</span></a>
@@ -613,6 +613,8 @@
             renderMenu(data);
             if (data.k) {
               byId("kaspiNumber").textContent = data.k;
+              byId("kaspiHolderName").textContent = [data.kaspiHolderName, data.kaspiOwnerName, data.ownerName, data.n]
+                .find((name) => typeof name === "string" && name.trim())?.trim() || "";
               byId("copyKaspi").classList.remove("hidden");
               byId("copyKaspi").addEventListener("click", async () => {
                 try {
