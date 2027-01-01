@@ -155,6 +155,33 @@
     <footer class="mt-12 border-t border-slate-200 pt-5 text-center text-xs leading-5 text-slate-500">QR Визитка · Қазақстандағы шағын бизнеске арналған онлайн құрал</footer>
   </main>
 
+  <dialog id="posterReviewDialog" class="m-auto max-h-[92vh] w-[calc(100%-2rem)] max-w-xl rounded-2xl p-0 shadow-2xl backdrop:bg-slate-950/60">
+    <div class="max-h-[92vh] overflow-y-auto p-5 sm:p-6">
+      <div class="flex items-start justify-between gap-4">
+        <div>
+          <h2 class="text-lg font-bold">Постерді қарап шығу</h2>
+          <p class="mt-1 text-sm text-slate-600">Жүктемес бұрын түрін таңдап, PNG көрінісін тексеріңіз.</p>
+        </div>
+        <button id="closePosterReview" type="button" class="rounded-lg px-2 py-1 text-xl leading-none text-slate-500 hover:bg-slate-100" aria-label="Терезені жабу">×</button>
+      </div>
+      <label class="mt-4 block text-sm font-semibold">Постер түрі
+        <select id="posterReviewType" class="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5">
+          <option value="poster">QR-постер · 1080 × 1440</option>
+          <option value="mini">Шағын QR · 1024 × 1024</option>
+        </select>
+      </label>
+      <p id="posterReviewNfc" class="mt-3 rounded-xl bg-slate-50 px-3 py-2 text-sm text-slate-700" role="status"></p>
+      <div class="mt-3 grid min-h-56 place-items-center overflow-hidden rounded-xl border border-slate-200 bg-slate-100 p-2">
+        <img id="posterReviewImage" class="hidden max-h-[55vh] max-w-full object-contain" alt="Жүктелетін QR постерінің алдын ала көрінісі">
+        <p id="posterReviewLoading" class="py-12 text-center text-sm text-slate-500" role="status">Постер дайындалуда…</p>
+      </div>
+      <div class="mt-5 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+        <button id="cancelPosterDownload" type="button" class="rounded-xl border border-slate-300 px-4 py-2.5 text-sm font-semibold hover:bg-slate-50">Болдырмау</button>
+        <button id="confirmPosterDownload" type="button" class="rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-60">PNG жүктеу</button>
+      </div>
+    </div>
+  </dialog>
+
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import { getAuth, GoogleAuthProvider, onAuthStateChanged, signInWithPopup, signInWithRedirect, getRedirectResult, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
@@ -1242,44 +1269,72 @@
       }
     }
 
-    byId("downloadQr").addEventListener("click", async () => {
-      const button = byId("downloadQr");
+    const posterReviewDialog = byId("posterReviewDialog");
+    let reviewPosterKind = "poster";
+    let reviewPosterData = "";
+    let posterReviewRequest = 0;
+
+    async function showPosterReview(kind) {
       const message = byId("saveMessage");
-      button.disabled = true;
+      const request = ++posterReviewRequest;
       try {
         if (!customerData || !signedInUser) throw new Error("Алдымен визитка деректерін сақтаңыз.");
-        const imageData = await createPoster(customerData);
-        const link = document.createElement("a");
-        link.download = "qr-vizitka-poster.png";
-        link.href = imageData;
-        link.click();
-        message.textContent = "Басып шығаруға дайын PNG постер жүктелді.";
-        message.className = "mt-3 min-h-5 text-sm text-emerald-700";
+        reviewPosterKind = kind;
+        reviewPosterData = "";
+        byId("posterReviewType").value = kind;
+        byId("posterReviewType").disabled = true;
+        byId("posterReviewImage").classList.add("hidden");
+        byId("posterReviewLoading").classList.remove("hidden");
+        byId("posterReviewLoading").textContent = "Постер дайындалуда…";
+        byId("confirmPosterDownload").disabled = true;
+        byId("posterReviewNfc").textContent = customerData.posterNfc === true
+          ? kind === "poster"
+            ? "NFC белгісі қосулы: толық постерге NFC жазуы енгізіледі."
+            : "NFC белгісі қосулы, бірақ шағын QR нұсқасында жазу болмайды."
+          : "NFC белгісі өшірулі: постерде NFC жазуы болмайды.";
+        if (!posterReviewDialog.open) posterReviewDialog.showModal();
+        const imageData = kind === "poster"
+          ? await createPoster(customerData)
+          : await createMiniQrPoster(customerData);
+        if (request !== posterReviewRequest) return;
+        reviewPosterData = imageData;
+        byId("posterReviewImage").src = imageData;
+        byId("posterReviewImage").classList.remove("hidden");
+        byId("posterReviewLoading").classList.add("hidden");
+        byId("confirmPosterDownload").disabled = false;
       } catch (error) {
+        if (request !== posterReviewRequest) return;
+        byId("posterReviewLoading").textContent = "Алдын ала көріністі жасау мүмкін болмады.";
         showError(message, error, "Постерді жасау мүмкін болмады.");
       } finally {
-        button.disabled = false;
+        if (request === posterReviewRequest) byId("posterReviewType").disabled = false;
       }
-    });
+    }
 
-    byId("downloadMiniQr").addEventListener("click", async () => {
-      const button = byId("downloadMiniQr");
+    byId("downloadQr").addEventListener("click", () => showPosterReview("poster"));
+    byId("downloadMiniQr").addEventListener("click", () => showPosterReview("mini"));
+    byId("posterReviewType").addEventListener("change", (event) => showPosterReview(event.currentTarget.value));
+    byId("confirmPosterDownload").addEventListener("click", () => {
+      if (!reviewPosterData) return;
+      const link = document.createElement("a");
+      link.download = reviewPosterKind === "poster" ? "qr-vizitka-poster.png" : "qr-vizitka-mini.png";
+      link.href = reviewPosterData;
+      link.click();
       const message = byId("saveMessage");
-      button.disabled = true;
-      try {
-        if (!customerData || !signedInUser) throw new Error("Алдымен визитка деректерін сақтаңыз.");
-        const imageData = await createMiniQrPoster(customerData);
-        const link = document.createElement("a");
-        link.download = "qr-vizitka-mini.png";
-        link.href = imageData;
-        link.click();
-        message.textContent = "Шағын PNG QR-код жүктелді.";
-        message.className = "mt-3 min-h-5 text-sm text-emerald-700";
-      } catch (error) {
-        showError(message, error, "Шағын QR жасауды мүмкін болмады.");
-      } finally {
-        button.disabled = false;
-      }
+      message.textContent = reviewPosterKind === "poster"
+        ? "Басып шығаруға дайын PNG постер жүктелді."
+        : "Шағын PNG QR-код жүктелді.";
+      message.className = "mt-3 min-h-5 text-sm text-emerald-700";
+      posterReviewDialog.close();
+    });
+    byId("closePosterReview").addEventListener("click", () => posterReviewDialog.close());
+    byId("cancelPosterDownload").addEventListener("click", () => posterReviewDialog.close());
+    posterReviewDialog.addEventListener("close", () => {
+      posterReviewRequest += 1;
+      byId("posterReviewType").disabled = false;
+    });
+    posterReviewDialog.addEventListener("click", (event) => {
+      if (event.target === posterReviewDialog) posterReviewDialog.close();
     });
 
     async function copyCardUrl(url) {
