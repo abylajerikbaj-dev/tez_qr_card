@@ -25,9 +25,11 @@
       name: "theme-color",
       content: DEFAULT_COLOR
     }));
+    const slot = document.querySelector("[data-bg-color-slot]");
+    const showPanel = Boolean(slot);
     const panel = document.createElement("section");
     panel.setAttribute("aria-label", "Бет фонының түсін баптау");
-    panel.style.cssText = "position:fixed;right:16px;bottom:16px;z-index:2147483647;display:grid;gap:8px;max-width:calc(100vw - 32px);padding:12px;border:1px solid #cbd5e1;border-radius:16px;background:#fff;color:#0f172a;box-shadow:0 8px 24px rgba(15,23,42,.16);font:14px/1.4 system-ui,sans-serif";
+    panel.style.cssText = "position:static;box-sizing:border-box;width:100%;display:grid;gap:8px;padding:12px;border:1px solid #cbd5e1;border-radius:16px;background:#fff;color:#0f172a;box-shadow:0 4px 12px rgba(15,23,42,.08);font:14px/1.4 system-ui,sans-serif";
 
     const heading = document.createElement("strong");
     heading.textContent = "Бет фоны";
@@ -73,39 +75,43 @@
     status.setAttribute("role", "status");
     status.setAttribute("aria-live", "polite");
     panel.append(status);
-    document.body.append(panel);
 
     function applyColor(color, save) {
       if (!/^#[0-9a-f]{6}$/i.test(color)) return;
       document.body.style.backgroundColor = color;
       document.body.dataset.backgroundContrast = hasDarkBackground(color) ? "dark" : "light";
-      picker.value = color;
+      if (showPanel) picker.value = color;
       themeColor.content = color;
-      presetButtons.forEach(({ button, color: presetColor }) => {
-        button.setAttribute("aria-pressed", String(presetColor === color.toLowerCase()));
-      });
+      if (showPanel) {
+        presetButtons.forEach(({ button, color: presetColor }) => {
+          button.setAttribute("aria-pressed", String(presetColor === color.toLowerCase()));
+        });
+      }
       if (save) {
         try {
           localStorage.setItem(STORAGE_KEY, color.toLowerCase());
-          status.textContent = "Фон түсі сақталды.";
+          if (showPanel) status.textContent = "Фон түсі сақталды.";
         } catch (error) {
           console.error("Фон түсін сақтау мүмкін болмады.", error);
-          status.textContent = "Фон түсі сақталмады.";
+          if (showPanel) status.textContent = "Фон түсі сақталмады.";
         }
       }
     }
 
-    picker.addEventListener("input", () => applyColor(picker.value, true));
-    reset.addEventListener("click", () => {
-      applyColor(DEFAULT_COLOR, false);
-      try {
-        localStorage.removeItem(STORAGE_KEY);
-        status.textContent = "Бастапқы фон қалпына келтірілді.";
-      } catch (error) {
-        console.error("Сақталған фон түсін өшіру мүмкін болмады.", error);
-        status.textContent = "Бастапқы фон қойылды, бірақ сақтау дерегін өшіру мүмкін болмады.";
-      }
-    });
+    if (showPanel) {
+      picker.addEventListener("input", () => applyColor(picker.value, true));
+      reset.addEventListener("click", () => {
+        applyColor(DEFAULT_COLOR, false);
+        try {
+          localStorage.removeItem(STORAGE_KEY);
+          status.textContent = "Бастапқы фон қалпына келтірілді.";
+        } catch (error) {
+          console.error("Сақталған фон түсін өшіру мүмкін болмады.", error);
+          status.textContent = "Бастапқы фон қойылды, бірақ сақтау дерегін өшіру мүмкін болмады.";
+        }
+      });
+      slot.append(panel);
+    }
 
     try {
       const savedColor = localStorage.getItem(STORAGE_KEY);
