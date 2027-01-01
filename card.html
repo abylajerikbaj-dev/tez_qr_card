@@ -39,6 +39,8 @@
     @media (prefers-reduced-motion: reduce) {
       .compact-header, .hero-visual { transition: none; }
     }
+    body[data-background-contrast="dark"] main > div:first-child > a,
+    body[data-background-contrast="dark"] #footerText { color: #f8fafc; }
   </style>
 </head>
 <body class="min-h-screen bg-slate-50 text-slate-900">
@@ -707,5 +709,6 @@
       }
     }
   </script>
+  <script src="./bg-color.js" defer></script>
 </body>
 </html>

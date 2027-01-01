@@ -10,6 +10,14 @@
     { color: "#312e81", label: "Қою күлгін" }
   ];
 
+  function hasDarkBackground(color) {
+    const channels = color.match(/[a-f\d]{2}/gi).map((channel) => parseInt(channel, 16) / 255);
+    const luminance = channels
+      .map((channel) => channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4)
+      .reduce((total, channel, index) => total + channel * [0.2126, 0.7152, 0.0722][index], 0);
+    return luminance < 0.18;
+  }
+
   function initializeBackgroundControls() {
     if (!document.body) return;
 
@@ -70,6 +78,7 @@
     function applyColor(color, save) {
       if (!/^#[0-9a-f]{6}$/i.test(color)) return;
       document.body.style.backgroundColor = color;
+      document.body.dataset.backgroundContrast = hasDarkBackground(color) ? "dark" : "light";
       picker.value = color;
       themeColor.content = color;
       presetButtons.forEach(({ button, color: presetColor }) => {
