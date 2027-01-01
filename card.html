@@ -32,6 +32,29 @@
     .card-gradient { background: linear-gradient(135deg, var(--accent, #2563eb), var(--accent-dark, #1d4ed8)); }
     .card-tint { background: color-mix(in srgb, var(--accent, #2563eb) 10%, white); }
     .banner-fallback { background: linear-gradient(135deg, var(--banner-start, #2563eb), var(--banner-end, #1d4ed8)); }
+    .copy-toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      z-index: 9999;
+      pointer-events: none;
+      max-width: calc(100vw - 32px);
+      border: 1px solid rgba(255,255,255,.18);
+      border-radius: 9999px;
+      padding: 12px 20px;
+      background: rgba(15,23,42,.96);
+      color: #fff;
+      box-shadow: 0 8px 24px rgba(15,23,42,.28);
+      font-size: .875rem;
+      font-weight: 700;
+      line-height: 1.25rem;
+      text-align: center;
+      opacity: 0;
+      visibility: hidden;
+      transform: translate(-50%, 8px);
+      transition: opacity .25s ease, transform .25s ease, visibility 0s linear .25s;
+    }
+    .copy-toast.is-visible { opacity: 1; visibility: visible; transform: translate(-50%, 0); transition-delay: 0s; }
     .compact-header { max-height: 0; opacity: 0; overflow: hidden; transition: max-height .35s ease, opacity .25s ease; }
     .hero-visual { max-height: 600px; opacity: 1; overflow: hidden; transition: max-height .4s ease, opacity .3s ease, transform .4s ease; }
     #businessCard.is-compact .compact-header { max-height: 68px; opacity: 1; }
@@ -47,7 +70,7 @@
     #businessCard[data-background-contrast="dark"] #compactHeader,
     #businessCard[data-background-contrast="dark"] #wifiDrawer { color: #0f172a; }
     @media (prefers-reduced-motion: reduce) {
-      .compact-header, .hero-visual { transition: none; }
+      .compact-header, .hero-visual, .copy-toast { transition: none; }
     }
   </style>
 </head>
@@ -112,7 +135,7 @@
           <a id="whatsappGroupLink" class="brand-button whatsapp-group card-ring hidden w-full" target="_blank" rel="noopener"><span aria-hidden="true" class="brand-icon text-sky-600">●●</span><span id="whatsappGroupLabel" class="flex-1">WhatsApp тобына қосылу</span><span aria-hidden="true" class="ml-auto text-lg">↗</span></a>
           <a id="facebookLink" class="brand-button facebook card-ring hidden w-full" target="_blank" rel="noopener"><span aria-hidden="true" class="brand-icon text-2xl font-black text-blue-600">f</span><span id="facebookLabel" class="flex-1">Facebook парақшасы</span><span aria-hidden="true" class="ml-auto text-lg">↗</span></a>
         </div>
-        <p id="copyMessage" class="mt-3 min-h-5 text-center text-sm text-emerald-700" role="status"></p>
+        <p id="copyToast" class="copy-toast" role="status" aria-live="polite" aria-hidden="true"></p>
         <section id="wifiSection" class="mt-3 hidden">
           <button id="wifiToggleButton" type="button" class="brand-button card-button card-ring hidden w-full text-left text-white" aria-controls="wifiDrawer" aria-expanded="false">
             <span id="wifiTitle" class="flex-1">Қонақ Wi-Fi</span><span aria-hidden="true" class="text-lg">⌄</span>
@@ -181,7 +204,7 @@
         menu: "Мәзір", fullMenu: "Толық мәзір",
         whatsapp: "WhatsApp арқылы жазу", whatsappGroup: "WhatsApp тобына қосылу", facebook: "Facebook парақшасы",
         instagram: "Instagram парақшасы", twogis: "2GIS-тен табу",
-        telegram: "Telegram арқылы байланысу", kaspiCopied: "Kaspi нөмірі көшірілді.",
+        telegram: "Telegram арқылы байланысу", kaspiCopied: "Kaspi нөмірі көшірілді",
         copyFailed: "Көшіру мүмкін болмады. Нөмірді қолмен көшіріңіз: ",
         wifiTitle: "Қонақ Wi-Fi", wifiSsid: "Wi-Fi атауы (SSID)", wifiPassword: "Wi-Fi паролі",
         copySsid: "Атауын көшіру", copyPassword: "Паролін көшіру", wifiInstruction: "Wi-Fi-ға қосылу үшін QR-кодты сканерлеңіз",
@@ -201,7 +224,7 @@
         menu: "Меню", fullMenu: "Полное меню",
         whatsapp: "Написать в WhatsApp", whatsappGroup: "Группа WhatsApp", facebook: "Страница Facebook",
         instagram: "Страница Instagram", twogis: "Найти в 2GIS",
-        telegram: "Связаться в Telegram", kaspiCopied: "Номер Kaspi скопирован.",
+        telegram: "Связаться в Telegram", kaspiCopied: "Номер Kaspi скопирован",
         copyFailed: "Не удалось скопировать. Скопируйте номер вручную: ",
         wifiTitle: "Гостевой Wi-Fi", wifiSsid: "Название Wi-Fi (SSID)", wifiPassword: "Пароль Wi-Fi",
         copySsid: "Скопировать название", copyPassword: "Скопировать пароль", wifiInstruction: "Отсканируйте QR-код, чтобы подключиться к Wi-Fi",
@@ -221,7 +244,7 @@
         menu: "Menu", fullMenu: "Full menu",
         whatsapp: "Message on WhatsApp", whatsappGroup: "Join WhatsApp group", facebook: "Facebook page",
         instagram: "Instagram page", twogis: "Find on 2GIS",
-        telegram: "Contact on Telegram", kaspiCopied: "Kaspi number copied.",
+        telegram: "Contact on Telegram", kaspiCopied: "Kaspi number copied",
         copyFailed: "Could not copy. Copy the number manually: ",
         wifiTitle: "Guest Wi-Fi", wifiSsid: "Wi-Fi name (SSID)", wifiPassword: "Wi-Fi password",
         copySsid: "Copy name", copyPassword: "Copy password", wifiInstruction: "Scan the QR code to connect to Wi-Fi",
@@ -326,6 +349,19 @@
     function reveal(sectionId) {
       byId("loading").classList.add("hidden");
       byId(sectionId).classList.remove("hidden");
+    }
+
+    let copyToastTimer;
+    function showCopyToast(message) {
+      const toast = byId("copyToast");
+      window.clearTimeout(copyToastTimer);
+      toast.textContent = message;
+      toast.setAttribute("aria-hidden", "false");
+      toast.classList.add("is-visible");
+      copyToastTimer = window.setTimeout(() => {
+        toast.classList.remove("is-visible");
+        toast.setAttribute("aria-hidden", "true");
+      }, 3000);
     }
 
     function setSecureImage(element, value, onLoad, onError) {
@@ -651,11 +687,10 @@
               byId("copyKaspi").addEventListener("click", async () => {
                 try {
                   await navigator.clipboard.writeText(data.k);
-                  byId("copyMessage").textContent = translations[activeLanguage].kaspiCopied;
+                  showCopyToast(translations[activeLanguage].kaspiCopied);
                 } catch (error) {
                   console.error("Нөмірді көшіру мүмкін болмады.", error);
-                  byId("copyMessage").textContent = translations[activeLanguage].copyFailed + data.k;
-                  byId("copyMessage").classList.replace("text-emerald-700", "text-rose-600");
+                  showCopyToast(translations[activeLanguage].copyFailed + data.k);
                 }
               });
             }
