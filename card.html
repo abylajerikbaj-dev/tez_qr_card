@@ -613,8 +613,7 @@
             renderMenu(data);
             if (data.k) {
               byId("kaspiNumber").textContent = data.k;
-              byId("kaspiHolderName").textContent = [data.kaspiHolderName, data.kaspiOwnerName, data.ownerName, data.n]
-                .find((name) => typeof name === "string" && name.trim())?.trim() || "";
+              byId("kaspiHolderName").textContent = typeof data.kaspiHolderName === "string" ? data.kaspiHolderName.trim() : "";
               byId("copyKaspi").classList.remove("hidden");
               byId("copyKaspi").addEventListener("click", async () => {
                 try {
