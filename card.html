@@ -73,7 +73,6 @@
         <div id="heroVisual" class="hero-visual">
           <div id="bannerBackdrop" class="banner-fallback relative -mx-6 -mt-6 h-56 overflow-hidden sm:-mx-8 sm:-mt-8 sm:h-64">
             <img id="bannerImage" class="absolute inset-0 hidden h-full w-full object-cover" alt="">
-            <div id="bannerShade" class="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-black/10"></div>
           </div>
           <div class="relative -mt-12 flex justify-center">
             <div class="card-tint relative grid h-24 w-24 place-items-center overflow-hidden rounded-full border-4 border-white text-3xl font-black shadow-lg card-text">
@@ -352,10 +351,8 @@
 
       setSecureImage(byId("bannerImage"), data.banner, () => {
         byId("bannerImage").classList.remove("hidden");
-        byId("bannerShade").classList.add("hidden");
       }, () => {
         byId("bannerImage").classList.add("hidden");
-        byId("bannerShade").classList.remove("hidden");
       });
     }
 
