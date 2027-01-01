@@ -29,7 +29,7 @@
     .brand-button.instagram { background: linear-gradient(135deg,#833ab4,#fd1d1d,#fcb045); }
     .brand-button.kaspi:focus { outline: 3px solid #fecaca; outline-offset: 2px; }
     .working-hours-chip {
-      display: flex;
+      display: none;
       align-items: center;
       justify-content: space-between;
       gap: 12px;
@@ -51,21 +51,6 @@
       place-items: center;
       border-radius: 50%;
       background: rgba(255,255,255,.14);
-    }
-    .working-hours-status {
-      flex: 0 0 auto;
-      border-radius: 9999px;
-      padding: 4px 9px;
-      background: rgba(16,185,129,.24);
-      color: #ecfdf5;
-      font-size: 12px;
-      font-weight: 800;
-      line-height: 16px;
-      white-space: nowrap;
-    }
-    .working-hours-status.is-closed {
-      background: rgba(248,113,113,.22);
-      color: #fff1f2;
     }
     #businessCard:not([data-background-contrast="dark"]) .working-hours-chip {
       border-color: rgba(15,23,42,.08);
@@ -169,8 +154,7 @@
               <path d="M12 7v5l3 2"></path>
             </svg>
           </span>
-          <span id="workingHoursText" class="min-w-0 flex-1 whitespace-nowrap text-sm font-bold">Дс–Жс: 09:00–22:00</span>
-          <span id="workingHoursStatus" class="working-hours-status">Ашық</span>
+          <span id="workingHoursText" class="min-w-0 flex-1 whitespace-nowrap text-sm font-bold"></span>
         </div>
         <div class="mt-7 space-y-3">
           <button id="copyKaspi" type="button" class="brand-button kaspi hidden w-full text-left">
@@ -254,7 +238,7 @@
         notFoundTitle: "Парақша табылмады", badId: "Сілтемеде жарамды парақша идентификаторы жоқ.",
         loadError: "Деректерді жүктеу мүмкін болмады. Интернетті және Firebase баптауларын тексеріңіз.", language: "Тілді таңдау",
         altLogo: "Бизнес логотипі", eyebrow: "ҚОШ КЕЛДІҢІЗ", kaspi: "Kaspi нөмірі",
-        workingHoursLabel: "Жұмыс уақыты", workingDays: "Дс–Жс", open: "Ашық", closed: "Жабық",
+        workingHoursLabel: "Жұмыс уақыты",
         kaspiPay: "Kaspi Pay арқылы төлеу", tiktok: "TikTok парақшасы",
         menu: "Мәзір", fullMenu: "Толық мәзір",
         whatsapp: "WhatsApp арқылы жазу", whatsappGroup: "WhatsApp тобына қосылу", facebook: "Facebook парақшасы",
@@ -275,7 +259,7 @@
         notFoundTitle: "Страница не найдена", badId: "В ссылке отсутствует корректный идентификатор страницы.",
         loadError: "Не удалось загрузить данные. Проверьте интернет и настройки Firebase.", language: "Выбрать язык",
         altLogo: "Логотип бизнеса", eyebrow: "ДОБРО ПОЖАЛОВАТЬ", kaspi: "Номер Kaspi",
-        workingHoursLabel: "Рабочее время", workingDays: "Пн–Сб", open: "Открыто", closed: "Закрыто",
+        workingHoursLabel: "Рабочее время",
         kaspiPay: "Оплатить через Kaspi Pay", tiktok: "Страница TikTok",
         menu: "Меню", fullMenu: "Полное меню",
         whatsapp: "Написать в WhatsApp", whatsappGroup: "Группа WhatsApp", facebook: "Страница Facebook",
@@ -296,7 +280,7 @@
         notFoundTitle: "Page not found", badId: "The link does not contain a valid page ID.",
         loadError: "Could not load the data. Check your internet connection and Firebase settings.", language: "Choose language",
         altLogo: "Business logo", eyebrow: "WELCOME", kaspi: "Kaspi number",
-        workingHoursLabel: "Working hours", workingDays: "Mon–Sat", open: "Open", closed: "Closed",
+        workingHoursLabel: "Working hours",
         kaspiPay: "Pay with Kaspi Pay", tiktok: "TikTok page",
         menu: "Menu", fullMenu: "Full menu",
         whatsapp: "Message on WhatsApp", whatsappGroup: "Join WhatsApp group", facebook: "Facebook page",
@@ -322,24 +306,6 @@
       return data[baseKey] || "";
     }
 
-    function updateWorkingHoursStatus(language = activeLanguage) {
-      const text = translations[language] || translations.kk;
-      const parts = new Intl.DateTimeFormat("en-US", {
-        timeZone: "Asia/Almaty",
-        weekday: "short",
-        hour: "2-digit",
-        minute: "2-digit",
-        hourCycle: "h23"
-      }).formatToParts(new Date());
-      const values = Object.fromEntries(parts.map((part) => [part.type, part.value]));
-      const hour = Number(values.hour);
-      const minute = Number(values.minute);
-      const isOpen = values.weekday !== "Sun" && (hour > 9 || (hour === 9 && minute >= 0)) && hour < 22;
-      const status = byId("workingHoursStatus");
-      status.textContent = isOpen ? text.open : text.closed;
-      status.classList.toggle("is-closed", !isOpen);
-    }
-
     function applyLanguage(language) {
       activeLanguage = language;
       const text = translations[language] || translations.kk;
@@ -358,8 +324,9 @@
       byId("kaspiLabel").textContent = text.kaspi;
       byId("kaspiPayLabel").textContent = text.kaspiPay;
       byId("workingHours").setAttribute("aria-label", text.workingHoursLabel);
-      byId("workingHoursText").textContent = `${text.workingDays}: 09:00–22:00`;
-      updateWorkingHoursStatus(language);
+      const workingHours = typeof cardData?.workingHours === "string" ? cardData.workingHours.trim() : "";
+      byId("workingHoursText").textContent = workingHours;
+      byId("workingHours").style.display = workingHours ? "flex" : "none";
       byId("tiktokLabel").textContent = text.tiktok;
       byId("whatsappLabel").textContent = text.whatsapp;
       byId("whatsappGroupLabel").textContent = text.whatsappGroup;
@@ -725,7 +692,6 @@
     const params = new URLSearchParams(window.location.search);
     const uid = params.get("id");
     applyLanguage("kk");
-    window.setInterval(() => updateWorkingHoursStatus(activeLanguage), 60000);
     if (!uid || uid.length > 128 || !/^[A-Za-z0-9_-]+$/.test(uid)) {
       reveal("notFound");
     } else {
