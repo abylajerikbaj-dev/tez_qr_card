@@ -1,4 +1,4 @@
-const CACHE_NAME = "tez-qr-card-static-v11";
+const CACHE_NAME = "tez-qr-card-static-v12";
 const STATIC_ASSETS = [
   "./",
   "./index.html",

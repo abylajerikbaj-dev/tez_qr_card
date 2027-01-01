@@ -84,6 +84,20 @@
             <label><span class="mb-1.5 block text-sm font-semibold">Instagram сілтемесі</span><input id="instagram" type="url" maxlength="300" class="w-full rounded-xl border border-slate-300 px-4 py-3 outline-none focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100" placeholder="https://instagram.com/атауы"></label>
             <label><span class="mb-1.5 block text-sm font-semibold">2GIS сілтемесі</span><input id="twogis" type="url" maxlength="500" class="w-full rounded-xl border border-slate-300 px-4 py-3 outline-none focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100" placeholder="https://2gis.kz/..."></label>
             <label class="sm:col-span-2"><span class="mb-1.5 block text-sm font-semibold">Telegram сілтемесі немесе username</span><input id="telegram" type="text" maxlength="200" autocomplete="off" class="w-full rounded-xl border border-slate-300 px-4 py-3 outline-none focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100" placeholder="@username немесе https://t.me/username"></label>
+            <label class="sm:col-span-2"><span class="mb-1.5 block text-sm font-semibold">Қоңырау нөмірі</span><input id="callPhone" type="tel" maxlength="30" autocomplete="tel" class="w-full rounded-xl border border-slate-300 px-4 py-3 outline-none focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100" placeholder="+7 7XX XXX XX XX"></label>
+            <fieldset class="sm:col-span-2 rounded-xl border border-slate-300 p-4">
+              <legend class="px-1 text-sm font-semibold">Басқа сілтемелер</legend>
+              <div class="grid gap-4 sm:grid-cols-2">
+                <label><span class="mb-1.5 block text-sm font-semibold">Gmail мекенжайы немесе mailto сілтемесі</span><input id="extraGmail" type="text" maxlength="500" autocomplete="email" class="w-full rounded-xl border border-slate-300 px-4 py-3 outline-none focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100" placeholder="name@example.com немесе mailto:name@example.com"></label>
+                <label><span class="mb-1.5 block text-sm font-semibold">YouTube сілтемесі</span><input id="extraYoutube" type="text" maxlength="1000" inputmode="url" class="w-full rounded-xl border border-slate-300 px-4 py-3 outline-none focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100" placeholder="https://youtube.com/@channel"></label>
+                <label><span class="mb-1.5 block text-sm font-semibold">Threads сілтемесі</span><input id="extraThreads" type="text" maxlength="1000" inputmode="url" class="w-full rounded-xl border border-slate-300 px-4 py-3 outline-none focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100" placeholder="https://www.threads.net/@username"></label>
+                <label><span class="mb-1.5 block text-sm font-semibold">X (Twitter) сілтемесі</span><input id="extraX" type="text" maxlength="1000" inputmode="url" class="w-full rounded-xl border border-slate-300 px-4 py-3 outline-none focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100" placeholder="https://x.com/username"></label>
+                <label><span class="mb-1.5 block text-sm font-semibold">Twitch сілтемесі</span><input id="extraTwitch" type="text" maxlength="1000" inputmode="url" class="w-full rounded-xl border border-slate-300 px-4 py-3 outline-none focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100" placeholder="https://twitch.tv/username"></label>
+                <label><span class="mb-1.5 block text-sm font-semibold">Kick сілтемесі</span><input id="extraKick" type="text" maxlength="1000" inputmode="url" class="w-full rounded-xl border border-slate-300 px-4 py-3 outline-none focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100" placeholder="https://kick.com/username"></label>
+                <label><span class="mb-1.5 block text-sm font-semibold">Discord сілтемесі</span><input id="extraDiscord" type="text" maxlength="1000" inputmode="url" class="w-full rounded-xl border border-slate-300 px-4 py-3 outline-none focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100" placeholder="https://discord.gg/invite"></label>
+                <label><span class="mb-1.5 block text-sm font-semibold">LinkedIn сілтемесі</span><input id="extraLinkedin" type="text" maxlength="1000" inputmode="url" class="w-full rounded-xl border border-slate-300 px-4 py-3 outline-none focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100" placeholder="https://linkedin.com/in/username"></label>
+              </div>
+            </fieldset>
             <label class="sm:col-span-2"><span class="mb-1.5 block text-sm font-semibold">WhatsApp және Telegram-ға дайын хабарлама</span><textarea id="contactMessage" rows="3" maxlength="500" class="w-full resize-y rounded-xl border border-slate-300 px-4 py-3 outline-none focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100"></textarea></label>
             <label class="sm:col-span-2"><span class="mb-1.5 block text-sm font-semibold">Бренд логотипінің HTTPS сілтемесі</span><input id="logo" type="url" maxlength="1000" inputmode="url" autocomplete="url" class="w-full rounded-xl border border-slate-300 px-4 py-3 outline-none focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100" placeholder="https://example.com/logo.png"></label>
             <label><span class="mb-1.5 block text-sm font-semibold">Немесе логотипті галереядан таңдау</span><input id="logoFile" type="file" accept="image/*" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm"><img id="logoPreview" class="mt-3 hidden h-20 w-20 rounded-full border border-slate-200 object-cover" alt="Логотип алдын ала көрінісі"></label>
@@ -460,6 +474,13 @@
       byId("instagram").value = data.i || "";
       byId("twogis").value = data.g || "";
       byId("telegram").value = data.t || "";
+      byId("callPhone").value = typeof data.callPhone === "string" ? data.callPhone : "";
+      const extraLinks = data.extraLinks && typeof data.extraLinks === "object" && !Array.isArray(data.extraLinks)
+        ? data.extraLinks
+        : {};
+      for (const key of ["gmail", "youtube", "threads", "x", "twitch", "kick", "discord", "linkedin"]) {
+        byId(`extra${key[0].toUpperCase()}${key.slice(1)}`).value = typeof extraLinks[key] === "string" ? extraLinks[key] : "";
+      }
       contactMessageInput.value = typeof data.contactMessage === "string"
         ? data.contactMessage
         : contactMessageInput.value;
@@ -702,6 +723,26 @@
       return parsed.href;
     }
 
+    function normalizeCallPhone(value) {
+      const input = value.trim();
+      if (!input) return "";
+      const digits = input.replace(/\D/g, "");
+      if (!/^\+?[\d\s().-]+$/.test(input) || digits.length < 7 || digits.length > 15) {
+        throw new Error("Қоңырау нөмірін дұрыс енгізіңіз (7–15 сан).");
+      }
+      return input.startsWith("+") ? `+${digits}` : digits;
+    }
+
+    function normalizeGmailLink(value) {
+      const input = value.trim();
+      if (!input) return "";
+      const mailto = input.match(/^mailto:([^?]+)(?:\?.*)?$/i);
+      const address = mailto ? mailto[1] : input;
+      if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(address)) return `mailto:${/^mailto:/i.test(input) ? input.slice(7) : input}`;
+      if (mailto) throw new Error("Gmail мекенжайын дұрыс енгізіңіз.");
+      return validOptionalUrl(input, "Gmail");
+    }
+
     function validOptionalHttpsUrl(value, label) {
       if (!value) return "";
       let parsed;
@@ -932,6 +973,17 @@
           i: validOptionalUrl(byId("instagram").value.trim(), "Instagram"),
           g: validOptionalUrl(byId("twogis").value.trim(), "2GIS"),
           t: normalizeTelegramLink(byId("telegram").value),
+          callPhone: normalizeCallPhone(byId("callPhone").value),
+          extraLinks: {
+            gmail: normalizeGmailLink(byId("extraGmail").value),
+            youtube: validOptionalUrl(byId("extraYoutube").value.trim(), "YouTube"),
+            threads: validOptionalUrl(byId("extraThreads").value.trim(), "Threads"),
+            x: validOptionalUrl(byId("extraX").value.trim(), "X (Twitter)"),
+            twitch: validOptionalUrl(byId("extraTwitch").value.trim(), "Twitch"),
+            kick: validOptionalUrl(byId("extraKick").value.trim(), "Kick"),
+            discord: validOptionalUrl(byId("extraDiscord").value.trim(), "Discord"),
+            linkedin: validOptionalUrl(byId("extraLinkedin").value.trim(), "LinkedIn")
+          },
           contactMessage: contactMessageInput.value.trim(),
           logo: selectedImages.logo || validOptionalHttpsUrl(byId("logo").value.trim(), "Логотип") || savedImages.logo,
           banner: selectedImages.banner || validOptionalHttpsUrl(byId("banner").value.trim(), "Баннер") || savedImages.banner,
