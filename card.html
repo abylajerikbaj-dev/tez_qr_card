@@ -28,6 +28,50 @@
     .brand-button.freedom { background: #76b900; }
     .brand-button.instagram { background: linear-gradient(135deg,#833ab4,#fd1d1d,#fcb045); }
     .brand-button.kaspi:focus { outline: 3px solid #fecaca; outline-offset: 2px; }
+    .working-hours-chip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      min-height: 44px;
+      margin-top: 12px;
+      border: 1px solid rgba(255,255,255,.22);
+      border-radius: 12px;
+      padding: 9px 12px;
+      background: rgba(255,255,255,.12);
+      color: #ffffff;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.08);
+      backdrop-filter: blur(8px);
+    }
+    .working-hours-chip .clock-icon {
+      width: 28px;
+      height: 28px;
+      flex: 0 0 28px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      background: rgba(255,255,255,.14);
+    }
+    .working-hours-status {
+      flex: 0 0 auto;
+      border-radius: 9999px;
+      padding: 4px 9px;
+      background: rgba(16,185,129,.24);
+      color: #ecfdf5;
+      font-size: 12px;
+      font-weight: 800;
+      line-height: 16px;
+      white-space: nowrap;
+    }
+    .working-hours-status.is-closed {
+      background: rgba(248,113,113,.22);
+      color: #fff1f2;
+    }
+    #businessCard:not([data-background-contrast="dark"]) .working-hours-chip {
+      border-color: rgba(15,23,42,.08);
+      background: rgba(15,23,42,.76);
+      box-shadow: 0 4px 14px rgba(15,23,42,.10);
+    }
     .card-button { background: var(--accent, #2563eb); }
     .card-gradient { background: linear-gradient(135deg, var(--accent, #2563eb), var(--accent-dark, #1d4ed8)); }
     .card-tint { background: color-mix(in srgb, var(--accent, #2563eb) 10%, white); }
@@ -118,6 +162,16 @@
         </div>
         <p id="description" class="mt-3 whitespace-pre-line break-words leading-7 text-slate-600"></p>
         <p id="tagline" class="mt-2 whitespace-pre-line break-words font-semibold card-text"></p>
+        <div id="workingHours" class="working-hours-chip" role="group" aria-label="Жұмыс уақыты">
+          <span class="clock-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="9"></circle>
+              <path d="M12 7v5l3 2"></path>
+            </svg>
+          </span>
+          <span id="workingHoursText" class="min-w-0 flex-1 whitespace-nowrap text-sm font-bold">Дс–Жс: 09:00–22:00</span>
+          <span id="workingHoursStatus" class="working-hours-status">Ашық</span>
+        </div>
         <div class="mt-7 space-y-3">
           <button id="copyKaspi" type="button" class="brand-button kaspi hidden w-full text-left">
             <span aria-hidden="true" class="brand-icon"><svg viewBox="0 0 33 33" width="20" height="20" aria-hidden="true"><path fill="#F14635" d="M16.7475 17.6513C19.6113 18.0934 19.9984 19.7879 20.2299 21.365l.0386.2689.0263.183.1394.9281c.2728 1.7721.842 5.4505.842 7.37 0 .4797-.0422.8479-.1193 1.0502-.1285.3118-.5029.611-1.0199.8604-1.2509.3079-2.5584.4744-3.9052.4744-.1426 0-.2834-.0069-.4242-.0111-.5443-.1546-.9534-.4127-1.17-.7654-.654-1.065-.6934-3.4365-.7065-6.2083l-.0015-.3215-.0053-.8308c-.0213-2.9343-.0392-5.4643 1.0265-6.3722.4134-.3498 1-.4654 2.0961-.3394ZM10.5037 24.0398c.6691-.0349 1.0197 3.0172 1.0999 5.3323.0558 1.6115-.1133 2.2745-.3832 2.5124-.3061-.1025-.6067-.2136-.9029-.3335-.1976-.3591-.3486-.9239-.4446-1.6637-.2929-2.3254-.0383-5.8084.6308-5.8475Zm15.5585 4.5616c-.0387.2124-.0933.3763-.1606.5145-.5305.4257-1.0883.8167-1.6719 1.1684-.1859.0313-.351-.0005-.4317-.1369-.7735-1.3594-1.0638-5.623-.3153-5.9941.9759-.4714 2.7242 3.7023 2.5795 4.4481ZM16.0008.5c8.7137 0 15.7998 6.9006 15.9952 15.4873l.004.2968v.1372c-.016 3.8787-1.444 7.4272-3.7956 10.174-.0854-.0429-.2255-.183-.5074-.6047-.2917-.4239-2.8073-4.2953-2.8073-8.7325 0-.8708 1.2552-2.2311 2.3659-3.4251.8303-.8985 1.6163-1.746 1.9064-2.4121.3689-.8595.1108-1.4597-.2974-1.6631-.3695-.1808-.9238-.0489-1.3135.6425-.6388 1.1193-.844 1.3278-1.7753 2.0768-.9169.7481-2.3744 1.5016-2.3744.5265 0-.5265.8119-1.7189 1.213-2.5547.4096-.8451-.0323-1.4577-.8777-1.4577-1.6612 0-2.7634 2.1151-2.7634 2.8481s.3553.8373.3553 1.6902c0 .8596-1.8218 1.9739-3.5384 1.9739-1.6527 0-2.6116-.3345-3.0087-1.2769l-.0507-.1323-.1148-.3396c-.4074-1.1901-.6995-2.0532-1.208-2.9552-.27-.477-.6866-.8077-1.047-.0988-.4702-.3658-.7236-.7025-.7746-.9537-.0469-.2492-.0723-.7188.7327-1.8013.8035-1.0764.9166-1.8895.5146-2.3091-.1457-.149-.394-.2446-.7134-.2446-.5641 0-1.3479.2989-2.1562 1.1201-1.2559 1.2869-.5429 2.5088-.5429 3.0452 0 .536-.2302.8393-.9839 1.5685-.7592.7325-1.0213 1.3605-1.1081 3.8845-.0333 1.3005-.2623 2.0491-.4679 2.7129-.1777.5818-.3411 1.1288-.3499 1.9191-.0141.8758.1317 1.4402.3018 2.0914.167.6019.3444 1.2916.4581 2.4453.1808 1.7859.1179 3.2945-.2108 4.8364l-.0877.3863-.0205.111c-.0673.271-.1473.6001-.2555.7234C2.6408 26.3604 0 21.663 0 16.3531 0 7.5984 7.1635.5 16.0008.5Z"/></svg></span><span class="flex min-w-0 flex-1 flex-col gap-0.5 sm:flex-row sm:items-center sm:justify-between"><span id="kaspiLabel" class="max-w-full truncate leading-snug sm:mr-2">Kaspi нөмірі</span><span class="min-w-0 max-w-full truncate text-left text-sm font-medium sm:text-right"><span id="kaspiNumber" class="inline-block max-w-[65%] truncate align-bottom"></span><span id="kaspiHolderName" class="inline-block max-w-[35%] truncate align-bottom text-xs font-semibold"></span></span></span>
@@ -200,6 +254,7 @@
         notFoundTitle: "Парақша табылмады", badId: "Сілтемеде жарамды парақша идентификаторы жоқ.",
         loadError: "Деректерді жүктеу мүмкін болмады. Интернетті және Firebase баптауларын тексеріңіз.", language: "Тілді таңдау",
         altLogo: "Бизнес логотипі", eyebrow: "ҚОШ КЕЛДІҢІЗ", kaspi: "Kaspi нөмірі",
+        workingHoursLabel: "Жұмыс уақыты", workingDays: "Дс–Жс", open: "Ашық", closed: "Жабық",
         kaspiPay: "Kaspi Pay арқылы төлеу", tiktok: "TikTok парақшасы",
         menu: "Мәзір", fullMenu: "Толық мәзір",
         whatsapp: "WhatsApp арқылы жазу", whatsappGroup: "WhatsApp тобына қосылу", facebook: "Facebook парақшасы",
@@ -220,6 +275,7 @@
         notFoundTitle: "Страница не найдена", badId: "В ссылке отсутствует корректный идентификатор страницы.",
         loadError: "Не удалось загрузить данные. Проверьте интернет и настройки Firebase.", language: "Выбрать язык",
         altLogo: "Логотип бизнеса", eyebrow: "ДОБРО ПОЖАЛОВАТЬ", kaspi: "Номер Kaspi",
+        workingHoursLabel: "Рабочее время", workingDays: "Пн–Сб", open: "Открыто", closed: "Закрыто",
         kaspiPay: "Оплатить через Kaspi Pay", tiktok: "Страница TikTok",
         menu: "Меню", fullMenu: "Полное меню",
         whatsapp: "Написать в WhatsApp", whatsappGroup: "Группа WhatsApp", facebook: "Страница Facebook",
@@ -240,6 +296,7 @@
         notFoundTitle: "Page not found", badId: "The link does not contain a valid page ID.",
         loadError: "Could not load the data. Check your internet connection and Firebase settings.", language: "Choose language",
         altLogo: "Business logo", eyebrow: "WELCOME", kaspi: "Kaspi number",
+        workingHoursLabel: "Working hours", workingDays: "Mon–Sat", open: "Open", closed: "Closed",
         kaspiPay: "Pay with Kaspi Pay", tiktok: "TikTok page",
         menu: "Menu", fullMenu: "Full menu",
         whatsapp: "Message on WhatsApp", whatsappGroup: "Join WhatsApp group", facebook: "Facebook page",
@@ -265,6 +322,24 @@
       return data[baseKey] || "";
     }
 
+    function updateWorkingHoursStatus(language = activeLanguage) {
+      const text = translations[language] || translations.kk;
+      const parts = new Intl.DateTimeFormat("en-US", {
+        timeZone: "Asia/Almaty",
+        weekday: "short",
+        hour: "2-digit",
+        minute: "2-digit",
+        hourCycle: "h23"
+      }).formatToParts(new Date());
+      const values = Object.fromEntries(parts.map((part) => [part.type, part.value]));
+      const hour = Number(values.hour);
+      const minute = Number(values.minute);
+      const isOpen = values.weekday !== "Sun" && (hour > 9 || (hour === 9 && minute >= 0)) && hour < 22;
+      const status = byId("workingHoursStatus");
+      status.textContent = isOpen ? text.open : text.closed;
+      status.classList.toggle("is-closed", !isOpen);
+    }
+
     function applyLanguage(language) {
       activeLanguage = language;
       const text = translations[language] || translations.kk;
@@ -282,6 +357,9 @@
       byId("menuExternalLink").textContent = text.fullMenu;
       byId("kaspiLabel").textContent = text.kaspi;
       byId("kaspiPayLabel").textContent = text.kaspiPay;
+      byId("workingHours").setAttribute("aria-label", text.workingHoursLabel);
+      byId("workingHoursText").textContent = `${text.workingDays}: 09:00–22:00`;
+      updateWorkingHoursStatus(language);
       byId("tiktokLabel").textContent = text.tiktok;
       byId("whatsappLabel").textContent = text.whatsapp;
       byId("whatsappGroupLabel").textContent = text.whatsappGroup;
@@ -647,6 +725,7 @@
     const params = new URLSearchParams(window.location.search);
     const uid = params.get("id");
     applyLanguage("kk");
+    window.setInterval(() => updateWorkingHoursStatus(activeLanguage), 60000);
     if (!uid || uid.length > 128 || !/^[A-Za-z0-9_-]+$/.test(uid)) {
       reveal("notFound");
     } else {
