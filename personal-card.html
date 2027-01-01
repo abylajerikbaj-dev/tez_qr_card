@@ -70,6 +70,19 @@
             <input id="socialValue" maxlength="150" placeholder="Нөмір, @username немесе сілтеме" class="min-w-0 rounded-xl border border-slate-300 px-3 py-3 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-100">
           </div>
         </fieldset>
+        <fieldset>
+          <legend class="text-sm font-semibold">Алдыңғы беттегі әлеуметтік сілтемелер</legend>
+          <div class="mt-2 grid gap-2 sm:grid-cols-2">
+            <label class="text-xs font-medium text-slate-600" for="instagramUrl">Instagram</label>
+            <input id="instagramUrl" maxlength="150" placeholder="@username немесе сілтеме" class="min-w-0 rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-100">
+            <label class="text-xs font-medium text-slate-600" for="tiktokUrl">TikTok</label>
+            <input id="tiktokUrl" maxlength="150" placeholder="@username немесе сілтеме" class="min-w-0 rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-100">
+            <label class="text-xs font-medium text-slate-600" for="whatsappUrl">WhatsApp</label>
+            <input id="whatsappUrl" maxlength="150" placeholder="+7 700 000 00 00 немесе сілтеме" class="min-w-0 rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-100">
+            <label class="text-xs font-medium text-slate-600" for="telegramUrl">Telegram</label>
+            <input id="telegramUrl" maxlength="150" placeholder="@username немесе сілтеме" class="min-w-0 rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-100">
+          </div>
+        </fieldset>
         <div>
           <label for="qrUrl" class="block text-sm font-semibold">QR-код ашатын сілтеме</label>
           <input id="qrUrl" type="url" inputmode="url" placeholder="https://example.kz" class="mt-1.5 w-full rounded-xl border border-slate-300 px-3 py-3 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-100">
@@ -101,6 +114,7 @@
           <div class="absolute -right-10 -top-14 h-40 w-40 rounded-full border-[18px] border-indigo-500/30"></div>
           <p class="relative text-[clamp(8px,2.4vw,12px)] font-bold uppercase tracking-[.2em] text-indigo-300">Жеке визитка</p>
           <div class="relative"><h3 id="previewNameFront" class="break-words text-[clamp(17px,5vw,28px)] font-black leading-tight">Аты-жөніңіз</h3><p id="previewProfessionFront" class="mt-1 text-[clamp(9px,2.6vw,14px)] text-slate-300">Мамандығыңыз</p></div>
+          <nav id="previewSocialLinks" class="relative flex flex-wrap gap-1.5" aria-label="Әлеуметтік желілер"></nav>
           <div class="relative flex items-end justify-between gap-2"><p id="previewPhoneFront" class="truncate text-[clamp(9px,2.6vw,13px)] font-semibold">Телефон нөмірі</p><span class="shrink-0 rounded-full bg-indigo-500 px-2.5 py-1 text-[clamp(7px,2vw,10px)] font-bold uppercase tracking-wide">Байланыс</span></div>
         </article>
         <article id="previewBack" class="business-card mx-auto hidden items-center justify-between gap-3 overflow-hidden rounded-2xl border border-slate-200 bg-white p-[7%] text-slate-900 shadow-xl">
@@ -126,6 +140,7 @@
         <div class="absolute -right-10 -top-14 h-40 w-40 rounded-full border-[18px] border-indigo-500/30"></div>
         <p class="relative text-[10px] font-bold uppercase tracking-[.2em] text-indigo-300">Жеке визитка</p>
         <div class="relative"><h2 id="printNameFront" class="break-words text-[21px] font-black leading-tight"></h2><p id="printProfessionFront" class="mt-1 text-[11px] text-slate-300"></p></div>
+        <nav id="printSocialLinks" class="relative flex flex-wrap gap-1" aria-label="Әлеуметтік желілер"></nav>
         <div class="relative flex items-end justify-between gap-2"><p id="printPhoneFront" class="truncate text-[10px] font-semibold"></p><span class="rounded-full bg-indigo-500 px-2 py-1 text-[8px] font-bold uppercase tracking-wide">Байланыс</span></div>
       </article>
       <article id="printBack" class="business-card flex items-center justify-between gap-3 overflow-hidden rounded-lg border border-slate-200 bg-white p-[7%] text-slate-900">
@@ -147,6 +162,12 @@
     const qrMessage = document.getElementById("qrMessage");
     const formMessage = document.getElementById("formMessage");
     const socialLabels = { whatsapp: "WhatsApp", telegram: "Telegram", instagram: "Instagram", website: "Әлеуметтік желі / сайт" };
+    const frontSocials = [
+      { id: "instagramUrl", label: "◎ Instagram", type: "instagram" },
+      { id: "tiktokUrl", label: "♪ TikTok", type: "tiktok" },
+      { id: "whatsappUrl", label: "◉ WhatsApp", type: "whatsapp" },
+      { id: "telegramUrl", label: "➤ Telegram", type: "telegram" }
+    ];
     let activeSide = "front";
     let currentQrUrl = "";
 
@@ -173,6 +194,53 @@
 
     function setText(id, text) {
       document.getElementById(id).textContent = text;
+    }
+
+    function getFrontSocialUrl(type, rawValue) {
+      const input = rawValue.trim();
+      if (!input) return "";
+      if (/^https?:\/\//i.test(input)) {
+        try {
+          const url = new URL(input);
+          return ["https:", "http:"].includes(url.protocol) ? url.href : "";
+        } catch {
+          return "";
+        }
+      }
+      const handle = input.replace(/^@/, "");
+      if (type === "whatsapp") {
+        const phoneNumber = input.replace(/\D/g, "");
+        return phoneNumber ? `https://wa.me/${phoneNumber}` : "";
+      }
+      if (!handle) return "";
+      const encodedHandle = encodeURIComponent(handle);
+      const hosts = {
+        instagram: `https://instagram.com/${encodedHandle}`,
+        tiktok: `https://www.tiktok.com/@${encodedHandle}`,
+        telegram: `https://t.me/${encodedHandle}`
+      };
+      return hosts[type] || "";
+    }
+
+    function renderFrontSocials(containerId) {
+      const container = document.getElementById(containerId);
+      container.replaceChildren();
+      let visibleCount = 0;
+      for (const social of frontSocials) {
+        const rawValue = value(social.id);
+        const href = getFrontSocialUrl(social.type, rawValue);
+        if (!href) continue;
+        const link = document.createElement("a");
+        link.href = href;
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        link.textContent = social.label;
+        link.setAttribute("aria-label", social.label.slice(2));
+        link.className = "rounded-full bg-indigo-500/20 px-2 py-1 text-[clamp(6px,1.8vw,9px)] font-bold text-current hover:bg-indigo-500/40";
+        container.append(link);
+        visibleCount += 1;
+      }
+      container.classList.toggle("hidden", visibleCount === 0);
     }
 
     function updateQr() {
@@ -209,6 +277,8 @@
       const phone = value("phone") || "Телефон нөмірі";
       const type = value("socialType");
       const socialValue = value("socialValue");
+      renderFrontSocials("previewSocialLinks");
+      renderFrontSocials("printSocialLinks");
       for (const id of ["previewNameFront", "previewNameBack", "printNameFront", "printNameBack"]) setText(id, fullName);
       for (const id of ["previewProfessionFront", "previewProfessionBack", "printProfessionFront", "printProfessionBack"]) setText(id, profession);
       for (const id of ["previewPhoneFront", "printPhoneFront"]) setText(id, phone);
