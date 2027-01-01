@@ -84,6 +84,7 @@
             <label><span class="mb-1.5 block text-sm font-semibold">Instagram сілтемесі</span><input id="instagram" type="url" maxlength="300" class="w-full rounded-xl border border-slate-300 px-4 py-3 outline-none focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100" placeholder="https://instagram.com/атауы"></label>
             <label><span class="mb-1.5 block text-sm font-semibold">2GIS сілтемесі</span><input id="twogis" type="url" maxlength="500" class="w-full rounded-xl border border-slate-300 px-4 py-3 outline-none focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100" placeholder="https://2gis.kz/..."></label>
             <label class="sm:col-span-2"><span class="mb-1.5 block text-sm font-semibold">Telegram сілтемесі немесе username</span><input id="telegram" type="text" maxlength="200" autocomplete="off" class="w-full rounded-xl border border-slate-300 px-4 py-3 outline-none focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100" placeholder="@username немесе https://t.me/username"></label>
+            <label class="sm:col-span-2"><span class="mb-1.5 block text-sm font-semibold">WhatsApp және Telegram-ға дайын хабарлама</span><textarea id="contactMessage" rows="3" maxlength="500" class="w-full resize-y rounded-xl border border-slate-300 px-4 py-3 outline-none focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100"></textarea></label>
             <label class="sm:col-span-2"><span class="mb-1.5 block text-sm font-semibold">Бренд логотипінің HTTPS сілтемесі</span><input id="logo" type="url" maxlength="1000" inputmode="url" autocomplete="url" class="w-full rounded-xl border border-slate-300 px-4 py-3 outline-none focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100" placeholder="https://example.com/logo.png"></label>
             <label><span class="mb-1.5 block text-sm font-semibold">Немесе логотипті галереядан таңдау</span><input id="logoFile" type="file" accept="image/*" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm"><img id="logoPreview" class="mt-3 hidden h-20 w-20 rounded-full border border-slate-200 object-cover" alt="Логотип алдын ала көрінісі"></label>
             <label class="sm:col-span-2"><span class="mb-1.5 block text-sm font-semibold">Дүкеннің үстіңгі баннер суретінің HTTPS сілтемесі</span><input id="banner" type="url" maxlength="1000" inputmode="url" autocomplete="url" class="w-full rounded-xl border border-slate-300 px-4 py-3 outline-none focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100" placeholder="https://example.com/banner.jpg"></label>
@@ -287,6 +288,9 @@
     const provider = new GoogleAuthProvider();
     provider.setCustomParameters({ prompt: "select_account" });
     const byId = (id) => document.getElementById(id);
+    const contactMessageStorageKey = "tezQrCard.contactMessage";
+    const defaultContactMessage = "Сәлеметсіз бе! ADAL_MARKET QR-визиткасынан жазып тұрмын.";
+    const contactMessageInput = byId("contactMessage");
     const signInButton = byId("signInButton");
     const authMessage = byId("authMessage");
     let signedInUser = null;
@@ -295,6 +299,22 @@
     const selectedImages = { logo: "", banner: "" };
     const savedImages = { logo: "", banner: "" };
     const processingImages = { logo: false, banner: false };
+
+    function saveContactMessageLocally(value) {
+      try {
+        localStorage.setItem(contactMessageStorageKey, value);
+      } catch (error) {
+        console.warn("Дайын хабарламаны localStorage-те сақтау мүмкін болмады.", error);
+      }
+    }
+
+    try {
+      contactMessageInput.value = localStorage.getItem(contactMessageStorageKey) ?? defaultContactMessage;
+    } catch (error) {
+      console.warn("Дайын хабарламаны localStorage-тен оқу мүмкін болмады.", error);
+      contactMessageInput.value = defaultContactMessage;
+    }
+    contactMessageInput.addEventListener("input", () => saveContactMessageLocally(contactMessageInput.value));
 
     function showError(target, error, fallback) {
       console.error(fallback, error);
@@ -439,6 +459,10 @@
       byId("instagram").value = data.i || "";
       byId("twogis").value = data.g || "";
       byId("telegram").value = data.t || "";
+      contactMessageInput.value = typeof data.contactMessage === "string"
+        ? data.contactMessage
+        : contactMessageInput.value;
+      saveContactMessageLocally(contactMessageInput.value);
       for (const key of ["logo", "banner"]) {
         const value = typeof data[key] === "string" ? data[key] : "";
         savedImages[key] = value;
@@ -896,6 +920,7 @@
           i: validOptionalUrl(byId("instagram").value.trim(), "Instagram"),
           g: validOptionalUrl(byId("twogis").value.trim(), "2GIS"),
           t: normalizeTelegramLink(byId("telegram").value),
+          contactMessage: contactMessageInput.value.trim(),
           logo: selectedImages.logo || validOptionalHttpsUrl(byId("logo").value.trim(), "Логотип") || savedImages.logo,
           banner: selectedImages.banner || validOptionalHttpsUrl(byId("banner").value.trim(), "Баннер") || savedImages.banner,
           tagline: byId("tagline").value.trim() || "Біз барлық жерде!",

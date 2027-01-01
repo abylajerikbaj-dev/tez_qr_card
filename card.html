@@ -503,7 +503,7 @@
       }
     }
 
-    function setTelegramLink(value) {
+    function setTelegramLink(value, message = "") {
       if (typeof value !== "string" || !value) return;
       try {
         const url = new URL(value);
@@ -514,7 +514,8 @@
           return;
         }
         const link = byId("telegramLink");
-        link.href = url.href;
+        const text = typeof message === "string" ? message.trim() : "";
+        link.href = `${url.origin}${url.pathname}${text ? `?text=${encodeURIComponent(text)}` : ""}`;
         link.classList.remove("hidden");
         link.classList.add("flex");
       } catch (error) {
@@ -641,13 +642,16 @@
             setTikTokLink(data.tt);
             if (data.w) {
               const phone = String(data.w).replace(/\D/g, "");
-              if (/^\d{10,15}$/.test(phone)) setSafeLink(byId("whatsappLink"), `https://wa.me/${phone}`);
+              const text = typeof data.contactMessage === "string" ? data.contactMessage.trim() : "";
+              if (/^\d{10,15}$/.test(phone)) {
+                setSafeLink(byId("whatsappLink"), `https://wa.me/${phone}${text ? `?text=${encodeURIComponent(text)}` : ""}`);
+              }
             }
             setWhatsAppGroupLink(data.wg);
             setFacebookLink(data.fb);
             setSafeLink(byId("instagramLink"), data.i);
             setSafeLink(byId("twogisLink"), data.g);
-            setTelegramLink(data.t);
+            setTelegramLink(data.t, data.contactMessage);
             const wifiSsid = typeof data.ws === "string" ? data.ws : "";
             const wifiPassword = typeof data.wp === "string" ? data.wp : "";
             if (wifiSsid || wifiPassword) {
