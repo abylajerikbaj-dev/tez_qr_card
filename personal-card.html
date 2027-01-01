@@ -1,0 +1,308 @@
+<!doctype html>
+<html lang="kk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f8fafc">
+  <title>Жеке визитка конструкторы</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <style>
+    body { font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+    .business-card { width: min(100%, 85mm); aspect-ratio: 85 / 55; }
+    #qrCode canvas, #qrCode img, #printQrCode canvas, #printQrCode img { width: 100%; height: auto; }
+    @media print {
+      @page { size: A4 portrait; margin: 15mm; }
+      body { background: white !important; }
+      body * { visibility: hidden !important; }
+      #printSheet, #printSheet * { visibility: visible !important; }
+      #printSheet {
+        position: fixed;
+        inset: 0;
+        display: flex !important;
+        align-items: flex-start;
+        justify-content: center;
+        gap: 5mm;
+        padding-top: 15mm;
+      }
+      .business-card {
+        width: 85mm !important;
+        height: 55mm !important;
+        min-width: 85mm !important;
+        aspect-ratio: auto;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-slate-50 text-slate-900">
+  <main class="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:py-12">
+    <header class="mx-auto mb-8 max-w-3xl text-center">
+      <p class="text-sm font-bold uppercase tracking-[.2em] text-indigo-600">Жеке брендіңіз</p>
+      <h1 class="mt-2 text-3xl font-black tracking-tight sm:text-4xl">Жеке визитка</h1>
+      <p class="mt-3 text-slate-600">Мәліметтеріңізді енгізіп, екі бетін баптаңыз. Карта өлшемі — 85 × 55 мм.</p>
+    </header>
+
+    <div class="grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
+      <form id="cardForm" class="space-y-5 rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7">
+        <div>
+          <label for="fullName" class="block text-sm font-semibold">Аты-жөні</label>
+          <input id="fullName" maxlength="60" autocomplete="name" placeholder="Мысалы, Айдана Әлиева" class="mt-1.5 w-full rounded-xl border border-slate-300 px-3 py-3 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-100">
+        </div>
+        <div>
+          <label for="profession" class="block text-sm font-semibold">Мамандығы</label>
+          <input id="profession" maxlength="70" autocomplete="organization-title" placeholder="Графикалық дизайнер" class="mt-1.5 w-full rounded-xl border border-slate-300 px-3 py-3 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-100">
+        </div>
+        <div>
+          <label for="phone" class="block text-sm font-semibold">Телефон</label>
+          <input id="phone" type="tel" maxlength="30" autocomplete="tel" placeholder="+7 700 000 00 00" class="mt-1.5 w-full rounded-xl border border-slate-300 px-3 py-3 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-100">
+        </div>
+        <fieldset>
+          <legend class="text-sm font-semibold">Хабарласу арнасы</legend>
+          <div class="mt-1.5 grid grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)] gap-2">
+            <select id="socialType" class="min-w-0 rounded-xl border border-slate-300 bg-white px-3 py-3 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-100">
+              <option value="whatsapp">WhatsApp</option>
+              <option value="telegram">Telegram</option>
+              <option value="instagram">Instagram</option>
+              <option value="website">Әлеуметтік желі / сайт</option>
+            </select>
+            <input id="socialValue" maxlength="150" placeholder="Нөмір, @username немесе сілтеме" class="min-w-0 rounded-xl border border-slate-300 px-3 py-3 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-100">
+          </div>
+        </fieldset>
+        <div>
+          <label for="qrUrl" class="block text-sm font-semibold">QR-код ашатын сілтеме</label>
+          <input id="qrUrl" type="url" inputmode="url" placeholder="https://example.kz" class="mt-1.5 w-full rounded-xl border border-slate-300 px-3 py-3 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-100">
+          <p class="mt-1 text-xs text-slate-500">QR-код сілтеме өзгерген сайын жаңарады.</p>
+        </div>
+        <fieldset>
+          <legend class="text-sm font-semibold">Түс үлгісі</legend>
+          <div class="mt-2 flex flex-wrap gap-2">
+            <label class="cursor-pointer"><input class="peer sr-only" type="radio" name="theme" value="dark" checked><span class="inline-flex min-h-11 items-center gap-2 rounded-xl border border-slate-300 px-4 text-sm font-semibold peer-checked:border-slate-900 peer-checked:bg-slate-900 peer-checked:text-white"><span class="h-4 w-4 rounded-full bg-slate-900"></span>Қараңғы</span></label>
+            <label class="cursor-pointer"><input class="peer sr-only" type="radio" name="theme" value="light"><span class="inline-flex min-h-11 items-center gap-2 rounded-xl border border-slate-300 px-4 text-sm font-semibold peer-checked:border-indigo-600 peer-checked:bg-indigo-50 peer-checked:text-indigo-800"><span class="h-4 w-4 rounded-full border border-slate-300 bg-white"></span>Ақ</span></label>
+          </div>
+        </fieldset>
+        <div class="grid gap-3 pt-2 sm:grid-cols-2">
+          <button id="copyLink" type="button" class="min-h-12 rounded-xl border border-slate-300 px-4 py-3 font-semibold hover:bg-slate-50">Сілтемені көшіру</button>
+          <button type="button" id="printCard" class="min-h-12 rounded-xl bg-indigo-600 px-4 py-3 font-semibold text-white hover:bg-indigo-700">Басып шығару / PDF</button>
+        </div>
+        <p id="formMessage" class="min-h-5 text-sm" role="status" aria-live="polite"></p>
+      </form>
+
+      <section aria-label="Визитканың алдын ала көрінісі">
+        <div class="mb-4 flex items-center justify-between gap-3">
+          <h2 class="text-lg font-bold">Алдын ала көрініс</h2>
+          <div class="flex rounded-xl border border-slate-200 bg-white p-1">
+            <button type="button" data-side="front" class="side-button rounded-lg bg-indigo-600 px-3 py-2 text-sm font-semibold text-white" aria-pressed="true">Алдыңғы бет</button>
+            <button type="button" data-side="back" class="side-button rounded-lg px-3 py-2 text-sm font-semibold text-slate-600" aria-pressed="false">Артқы бет</button>
+          </div>
+        </div>
+        <article id="previewFront" class="business-card relative mx-auto flex flex-col justify-between overflow-hidden rounded-2xl bg-slate-950 p-[7%] text-white shadow-xl">
+          <div class="absolute -right-10 -top-14 h-40 w-40 rounded-full border-[18px] border-indigo-500/30"></div>
+          <p class="relative text-[clamp(8px,2.4vw,12px)] font-bold uppercase tracking-[.2em] text-indigo-300">Жеке визитка</p>
+          <div class="relative"><h3 id="previewNameFront" class="break-words text-[clamp(17px,5vw,28px)] font-black leading-tight">Аты-жөніңіз</h3><p id="previewProfessionFront" class="mt-1 text-[clamp(9px,2.6vw,14px)] text-slate-300">Мамандығыңыз</p></div>
+          <div class="relative flex items-end justify-between gap-2"><p id="previewPhoneFront" class="truncate text-[clamp(9px,2.6vw,13px)] font-semibold">Телефон нөмірі</p><span class="shrink-0 rounded-full bg-indigo-500 px-2.5 py-1 text-[clamp(7px,2vw,10px)] font-bold uppercase tracking-wide">Байланыс</span></div>
+        </article>
+        <article id="previewBack" class="business-card mx-auto hidden items-center justify-between gap-3 overflow-hidden rounded-2xl border border-slate-200 bg-white p-[7%] text-slate-900 shadow-xl">
+          <div class="min-w-0 flex-1">
+            <p class="text-[clamp(7px,2vw,10px)] font-bold uppercase tracking-[.18em] text-indigo-600">Байланыс</p>
+            <h3 id="previewNameBack" class="mt-2 break-words text-[clamp(13px,3.8vw,21px)] font-black leading-tight">Аты-жөніңіз</h3>
+            <p id="previewProfessionBack" class="mt-1 break-words text-[clamp(8px,2.3vw,12px)] text-slate-500">Мамандығыңыз</p>
+            <a id="previewPhoneBack" href="#" class="mt-3 block truncate text-[clamp(8px,2.3vw,12px)] font-bold text-indigo-700">Телефон нөмірі</a>
+            <a id="previewSocial" href="#" target="_blank" rel="noopener noreferrer" class="mt-1 block truncate text-[clamp(7px,2vw,10px)] font-semibold text-slate-600">WhatsApp</a>
+          </div>
+          <div class="flex w-[34%] shrink-0 flex-col items-center">
+            <div id="qrCode" class="grid aspect-square w-full place-items-center overflow-hidden rounded-lg bg-white p-1" aria-label="Сілтемеге арналған QR-код"></div>
+            <span class="mt-1 text-center text-[clamp(6px,1.8vw,9px)] font-semibold text-slate-500">Сілтемені ашу</span>
+          </div>
+        </article>
+        <div id="qrMessage" class="mx-auto mt-3 min-h-5 max-w-[85mm] text-center text-sm text-slate-600" role="status" aria-live="polite">QR жасау үшін сілтемені енгізіңіз.</div>
+        <p class="mt-4 text-center text-xs text-slate-500">Басып шығару кезінде екі бет те 85 × 55 мм өлшемімен шығады.</p>
+      </section>
+    </div>
+
+    <section id="printSheet" class="hidden" aria-hidden="true">
+      <article id="printFront" class="business-card relative flex flex-col justify-between overflow-hidden rounded-lg bg-slate-950 p-[7%] text-white">
+        <div class="absolute -right-10 -top-14 h-40 w-40 rounded-full border-[18px] border-indigo-500/30"></div>
+        <p class="relative text-[10px] font-bold uppercase tracking-[.2em] text-indigo-300">Жеке визитка</p>
+        <div class="relative"><h2 id="printNameFront" class="break-words text-[21px] font-black leading-tight"></h2><p id="printProfessionFront" class="mt-1 text-[11px] text-slate-300"></p></div>
+        <div class="relative flex items-end justify-between gap-2"><p id="printPhoneFront" class="truncate text-[10px] font-semibold"></p><span class="rounded-full bg-indigo-500 px-2 py-1 text-[8px] font-bold uppercase tracking-wide">Байланыс</span></div>
+      </article>
+      <article id="printBack" class="business-card flex items-center justify-between gap-3 overflow-hidden rounded-lg border border-slate-200 bg-white p-[7%] text-slate-900">
+        <div class="min-w-0 flex-1">
+          <p class="text-[8px] font-bold uppercase tracking-[.18em] text-indigo-600">Байланыс</p>
+          <h2 id="printNameBack" class="mt-2 break-words text-[16px] font-black leading-tight"></h2>
+          <p id="printProfessionBack" class="mt-1 break-words text-[9px] text-slate-500"></p>
+          <p id="printPhoneBack" class="mt-3 truncate text-[9px] font-bold text-indigo-700"></p>
+          <p id="printSocial" class="mt-1 truncate text-[8px] font-semibold text-slate-600"></p>
+        </div>
+        <div id="printQrCode" class="grid aspect-square w-[34%] shrink-0 place-items-center overflow-hidden rounded-lg bg-white p-1" aria-label="QR-код"></div>
+      </article>
+    </section>
+  </main>
+  <script>
+    const form = document.getElementById("cardForm");
+    const qrContainer = document.getElementById("qrCode");
+    const printQrContainer = document.getElementById("printQrCode");
+    const qrMessage = document.getElementById("qrMessage");
+    const formMessage = document.getElementById("formMessage");
+    const socialLabels = { whatsapp: "WhatsApp", telegram: "Telegram", instagram: "Instagram", website: "Әлеуметтік желі / сайт" };
+    let activeSide = "front";
+    let currentQrUrl = "";
+
+    function value(id) {
+      return document.getElementById(id).value.trim();
+    }
+
+    function getSocialUrl(type, rawValue, phone) {
+      if (type === "whatsapp") rawValue = rawValue || phone;
+      if (!rawValue) return "";
+      if (type === "whatsapp") {
+        const number = rawValue.replace(/\D/g, "");
+        return number ? `https://wa.me/${number}` : "";
+      }
+      if (type === "telegram" && !rawValue.startsWith("http")) return `https://t.me/${rawValue.replace(/^@/, "")}`;
+      if (type === "instagram" && !rawValue.startsWith("http")) return `https://instagram.com/${rawValue.replace(/^@/, "")}`;
+      try {
+        const url = new URL(rawValue);
+        return ["https:", "http:"].includes(url.protocol) ? url.href : "";
+      } catch {
+        return "";
+      }
+    }
+
+    function setText(id, text) {
+      document.getElementById(id).textContent = text;
+    }
+
+    function updateQr() {
+      const rawUrl = value("qrUrl");
+      qrContainer.replaceChildren();
+      printQrContainer.replaceChildren();
+      currentQrUrl = "";
+      if (!rawUrl) {
+        qrMessage.textContent = "QR жасау үшін сілтемені енгізіңіз.";
+        return;
+      }
+      let url;
+      try {
+        url = new URL(rawUrl);
+        if (!["https:", "http:"].includes(url.protocol)) throw new Error();
+      } catch {
+        qrMessage.textContent = "Жарамды http:// немесе https:// сілтемесін енгізіңіз.";
+        return;
+      }
+      if (typeof window.QRCode !== "function") {
+        qrMessage.textContent = "QR кітапханасы жүктелмеді. Интернет байланысын тексеріңіз.";
+        return;
+      }
+      currentQrUrl = url.href;
+      const options = { text: currentQrUrl, width: 220, height: 220, colorDark: "#0f172a", colorLight: "#ffffff", correctLevel: QRCode.CorrectLevel.H };
+      new QRCode(qrContainer, options);
+      new QRCode(printQrContainer, options);
+      qrMessage.textContent = "QR-код дайын.";
+    }
+
+    function updateCard() {
+      const fullName = value("fullName") || "Аты-жөніңіз";
+      const profession = value("profession") || "Мамандығыңыз";
+      const phone = value("phone") || "Телефон нөмірі";
+      const type = value("socialType");
+      const socialValue = value("socialValue");
+      for (const id of ["previewNameFront", "previewNameBack", "printNameFront", "printNameBack"]) setText(id, fullName);
+      for (const id of ["previewProfessionFront", "previewProfessionBack", "printProfessionFront", "printProfessionBack"]) setText(id, profession);
+      for (const id of ["previewPhoneFront", "printPhoneFront"]) setText(id, phone);
+      for (const id of ["previewPhoneBack", "printPhoneBack"]) {
+        const link = document.getElementById(id);
+        link.textContent = phone;
+        link.href = value("phone") ? `tel:${value("phone").replace(/[^\d+]/g, "")}` : "#";
+      }
+      const contactValue = type === "whatsapp" ? socialValue || value("phone") : socialValue;
+      const socialText = contactValue ? `${socialLabels[type]} · ${contactValue}` : socialLabels[type];
+      const socialLink = document.getElementById("previewSocial");
+      socialLink.textContent = socialText;
+      const socialUrl = getSocialUrl(type, socialValue, value("phone"));
+      socialLink.href = socialUrl || "#";
+      socialLink.classList.toggle("pointer-events-none", !socialUrl);
+      setText("printSocial", socialText);
+
+      const dark = form.elements.theme.value === "dark";
+      for (const id of ["previewFront", "printFront"]) {
+        const card = document.getElementById(id);
+        card.classList.toggle("bg-slate-950", dark);
+        card.classList.toggle("text-white", dark);
+        card.classList.toggle("bg-white", !dark);
+        card.classList.toggle("text-slate-900", !dark);
+        card.classList.toggle("border", !dark);
+        card.classList.toggle("border-slate-200", !dark);
+      }
+      for (const id of ["previewBack", "printBack"]) {
+        const card = document.getElementById(id);
+        card.classList.toggle("bg-slate-950", dark);
+        card.classList.toggle("text-white", dark);
+        card.classList.toggle("bg-white", !dark);
+        card.classList.toggle("text-slate-900", !dark);
+        card.classList.toggle("border-slate-700", dark);
+        card.classList.toggle("border-slate-200", !dark);
+      }
+      const professionIds = ["previewProfessionBack", "printProfessionBack"];
+      professionIds.forEach((id) => {
+        document.getElementById(id).classList.toggle("text-slate-300", dark);
+        document.getElementById(id).classList.toggle("text-slate-500", !dark);
+      });
+      for (const id of ["previewPhoneBack", "printPhoneBack"]) {
+        document.getElementById(id).classList.toggle("text-indigo-300", dark);
+        document.getElementById(id).classList.toggle("text-indigo-700", !dark);
+      }
+      for (const id of ["previewSocial", "printSocial"]) {
+        document.getElementById(id).classList.toggle("text-slate-300", dark);
+        document.getElementById(id).classList.toggle("text-slate-600", !dark);
+      }
+      updateQr();
+    }
+
+    form.addEventListener("input", updateCard);
+    form.addEventListener("change", updateCard);
+    document.querySelectorAll(".side-button").forEach((button) => {
+      button.addEventListener("click", () => {
+        activeSide = button.dataset.side;
+        document.getElementById("previewFront").classList.toggle("hidden", activeSide !== "front");
+        document.getElementById("previewBack").classList.toggle("hidden", activeSide !== "back");
+        document.getElementById("previewBack").classList.toggle("flex", activeSide === "back");
+        document.querySelectorAll(".side-button").forEach((sideButton) => {
+          const selected = sideButton === button;
+          sideButton.setAttribute("aria-pressed", String(selected));
+          sideButton.classList.toggle("bg-indigo-600", selected);
+          sideButton.classList.toggle("text-white", selected);
+          sideButton.classList.toggle("text-slate-600", !selected);
+        });
+      });
+    });
+    document.getElementById("copyLink").addEventListener("click", async () => {
+      formMessage.className = "min-h-5 text-sm";
+      if (!currentQrUrl) {
+        formMessage.textContent = "Алдымен QR-кодқа арналған жарамды сілтемені енгізіңіз.";
+        formMessage.classList.add("text-rose-700");
+        return;
+      }
+      try {
+        await navigator.clipboard.writeText(currentQrUrl);
+        formMessage.textContent = "Сілтеме көшірілді.";
+        formMessage.classList.add("text-emerald-700");
+      } catch {
+        formMessage.textContent = "Сілтемені көшіру мүмкін болмады. URL жолын қолмен көшіріңіз.";
+        formMessage.classList.add("text-rose-700");
+      }
+    });
+    document.getElementById("printCard").addEventListener("click", () => {
+      if (!currentQrUrl) {
+        formMessage.textContent = "Басып шығару алдында QR-кодқа арналған сілтемені енгізіңіз.";
+        formMessage.className = "min-h-5 text-sm text-rose-700";
+        return;
+      }
+      window.print();
+    });
+    updateCard();
+  </script>
+</body>
+</html>
