@@ -79,6 +79,7 @@
             <label class="sm:col-span-2"><span class="mb-1.5 block text-sm font-semibold">Немесе баннерді галереядан таңдау</span><input id="bannerFile" type="file" accept="image/*" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm"><img id="bannerPreview" class="mt-3 hidden h-28 w-full rounded-xl border border-slate-200 object-cover" alt="Баннер алдын ала көрінісі"></label>
             <p id="imageUploadMessage" class="sm:col-span-2 min-h-5 text-sm" role="status" aria-live="polite"></p>
             <label class="sm:col-span-2"><span class="mb-1.5 block text-sm font-semibold">Қысқа ұран</span><input id="tagline" maxlength="100" class="w-full rounded-xl border border-slate-300 px-4 py-3 outline-none focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100" placeholder="Біз барлық жерде!"></label>
+            <label class="sm:col-span-2 flex items-center gap-2 text-sm font-semibold"><input id="posterNfc" type="checkbox" class="h-4 w-4 accent-indigo-600"> Постерде NFC белгісін көрсету</label>
             <fieldset class="sm:col-span-2 rounded-xl border border-slate-300 p-4">
               <legend class="px-1 text-sm font-semibold">Мәзір</legend>
               <label class="flex items-center gap-2 text-sm font-semibold"><input id="menuEnabled" type="checkbox" class="h-4 w-4 accent-indigo-600"> Мәзірді визиткада көрсету</label>
@@ -337,6 +338,7 @@
         setImagePreview(key, value);
       }
       byId("tagline").value = data.tagline || "Біз барлық жерде!";
+      byId("posterNfc").checked = data.posterNfc === true;
       byId("menuEnabled").checked = data.menuEnabled === true;
       byId("menuUrl").value = data.menuUrl || "";
       renderMenuEditor(Array.isArray(data.menuItems) ? data.menuItems : []);
@@ -787,6 +789,7 @@
           logo: selectedImages.logo || validOptionalHttpsUrl(byId("logo").value.trim(), "Логотип") || savedImages.logo,
           banner: selectedImages.banner || validOptionalHttpsUrl(byId("banner").value.trim(), "Баннер") || savedImages.banner,
           tagline: byId("tagline").value.trim() || "Біз барлық жерде!",
+          posterNfc: byId("posterNfc").checked,
           menuEnabled: byId("menuEnabled").checked,
           menuUrl: validOptionalHttpsUrl(byId("menuUrl").value.trim(), "Мәзір"),
           menuItems: readMenuItems(),
@@ -1015,8 +1018,9 @@
 
       const badges = getContactBadges(profile);
       const rows = Math.max(1, Math.ceil(badges.length / 3));
-      const badgeHeight = 64;
-      const badgeGap = 8;
+      const compactNfcBadges = profile.posterNfc === true && rows > 3;
+      const badgeHeight = compactNfcBadges ? 48 : 64;
+      const badgeGap = compactNfcBadges ? 4 : 8;
       const badgeWidth = 290;
       const totalRowsHeight = rows * badgeHeight + (rows - 1) * badgeGap;
       const badgeStartY = qrBoxY + qrBoxSize + 24;
@@ -1087,7 +1091,47 @@
         ru: "Отсканируйте камерой",
         en: "Scan with your camera"
       };
-      context.fillText(scanCaptions[profile.defaultLang] || scanCaptions.kk, width / 2, Math.min(height - 104, badgeStartY + totalRowsHeight + 44));
+      const scanY = profile.posterNfc === true
+        ? height - 104
+        : Math.min(height - 104, badgeStartY + totalRowsHeight + 44);
+      if (profile.posterNfc === true) {
+        const nfcCaptions = {
+          kk: "NFC бар · Телефонды жақындатыңыз немесе QR сканерлеңіз",
+          ru: "Есть NFC · Поднесите телефон или отсканируйте QR",
+          en: "NFC available · Tap your phone or scan the QR"
+        };
+        const nfcY = scanY - 58;
+        const nfcCaption = nfcCaptions[profile.defaultLang] || nfcCaptions.kk;
+        context.font = "600 20px system-ui, sans-serif";
+        const nfcTextWidth = Math.min(context.measureText(nfcCaption).width, width - 150);
+        const iconX = width / 2 - (nfcTextWidth + 42) / 2;
+        context.save();
+        context.strokeStyle = gold;
+        context.lineWidth = 3;
+        context.lineCap = "round";
+        context.lineJoin = "round";
+        roundedRect(context, iconX, nfcY - 13, 17, 26, 3);
+        context.stroke();
+        context.beginPath();
+        context.moveTo(iconX + 6, nfcY + 8);
+        context.lineTo(iconX + 11, nfcY + 8);
+        context.moveTo(iconX + 21, nfcY - 7);
+        context.quadraticCurveTo(iconX + 31, nfcY, iconX + 21, nfcY + 7);
+        context.moveTo(iconX + 26, nfcY - 12);
+        context.quadraticCurveTo(iconX + 42, nfcY, iconX + 26, nfcY + 12);
+        context.stroke();
+        context.restore();
+        context.fillStyle = gold;
+        context.font = "600 20px system-ui, sans-serif";
+        context.textAlign = "left";
+        context.textBaseline = "middle";
+        context.fillText(nfcCaption, iconX + 48, nfcY, width - (iconX + 48) - 48);
+      }
+      context.fillStyle = gold;
+      context.font = "600 32px system-ui, sans-serif";
+      context.textAlign = "center";
+      context.textBaseline = "middle";
+      context.fillText(scanCaptions[profile.defaultLang] || scanCaptions.kk, width / 2, scanY);
     }
 
     async function createPoster(profile) {
