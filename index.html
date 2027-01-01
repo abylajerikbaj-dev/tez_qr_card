@@ -125,7 +125,10 @@
               <div class="mt-4 flex flex-col items-center rounded-2xl bg-slate-50 p-4">
                 <div id="qrCode" class="grid min-h-[220px] min-w-[220px] place-items-center overflow-hidden rounded-xl bg-white p-2" aria-label="Визиткаға арналған QR-код"></div>
                 <div id="contactBadges" class="mt-4 flex flex-wrap justify-center gap-2" aria-label="Қолжетімді байланыс түрлері"></div>
-                <button id="downloadQr" type="button" class="mt-4 w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm font-semibold hover:bg-slate-100">QR-постерді жүктеп алу</button>
+                <div class="mt-4 grid w-full grid-cols-2 gap-2">
+                  <button id="downloadQr" type="button" class="min-h-12 min-w-0 rounded-xl border border-slate-300 bg-white px-2 py-2 text-xs font-semibold leading-tight hover:bg-slate-100 sm:text-sm">QR-постерді жүктеп алу</button>
+                  <button id="downloadMiniQr" type="button" class="min-h-12 min-w-0 rounded-xl border border-slate-300 bg-white px-2 py-2 text-xs font-semibold leading-tight hover:bg-slate-100 sm:text-sm">Шағын QR жүктеу</button>
+                </div>
                 <button id="writeNfc" type="button" class="mt-3 w-full rounded-xl bg-indigo-600 px-4 py-3 text-sm font-semibold text-white transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-60">NFC картаға жазу</button>
                 <p id="nfcMessage" class="mt-2 min-h-5 text-center text-sm text-slate-600" role="status" aria-live="polite"></p>
               </div>
@@ -1166,6 +1169,79 @@
       }
     }
 
+    function drawMiniQr(canvas, qrCanvas, logoImage, profile) {
+      const context = canvas.getContext("2d");
+      if (!context) throw new Error("Шағын QR жасауға canvas қолжетімсіз.");
+      const colors = {
+        blue: "#102f55", emerald: "#063d32", slate: "#252a32", red: "#641f2b",
+        orange: "#713516", amber: "#5b4310", indigo: "#30245f", rose: "#682b48", teal: "#084c4b"
+      };
+      const accent = colors[profile.c] || colors.blue;
+      context.save();
+      roundedRect(context, 28, 28, 968, 968, 88);
+      context.clip();
+      context.fillStyle = "#fffaf0";
+      context.fillRect(28, 28, 968, 968);
+      context.strokeStyle = `${accent}55`;
+      context.lineWidth = 8;
+      roundedRect(context, 34, 34, 956, 956, 82);
+      context.stroke();
+      context.fillStyle = "#ffffff";
+      roundedRect(context, 104, 104, 816, 816, 36);
+      context.fill();
+      context.imageSmoothingEnabled = false;
+      context.drawImage(qrCanvas, 160, 160, 704, 704);
+      context.imageSmoothingEnabled = true;
+      if (logoImage) {
+        const center = 512;
+        const logoSize = 108;
+        context.fillStyle = "#ffffff";
+        context.strokeStyle = `${accent}55`;
+        context.lineWidth = 4;
+        context.beginPath();
+        context.arc(center, center, 78, 0, Math.PI * 2);
+        context.fill();
+        context.stroke();
+        context.save();
+        context.beginPath();
+        context.arc(center, center, logoSize / 2, 0, Math.PI * 2);
+        context.clip();
+        context.drawImage(logoImage, center - logoSize / 2, center - logoSize / 2, logoSize, logoSize);
+        context.restore();
+      }
+      context.restore();
+    }
+
+    async function createMiniQrPoster(profile) {
+      const cardUrl = makeCardUrl(signedInUser.uid);
+      const qrHolder = document.createElement("div");
+      qrHolder.style.position = "fixed";
+      qrHolder.style.left = "-10000px";
+      document.body.append(qrHolder);
+      try {
+        new QRCode(qrHolder, { text: cardUrl, width: 704, height: 704, colorDark: "#000000", colorLight: "#ffffff", correctLevel: QRCode.CorrectLevel.H });
+        const qrCanvas = qrHolder.querySelector("canvas");
+        if (!qrCanvas) throw new Error("QR-код жасалмады. Интернет байланысын тексеріңіз.");
+        let canvas = document.createElement("canvas");
+        canvas.width = 1024;
+        canvas.height = 1024;
+        const logoImage = await loadLogoImage(profile.logo);
+        try {
+          drawMiniQr(canvas, qrCanvas, logoImage, profile);
+          return canvas.toDataURL("image/png");
+        } catch (error) {
+          if (!logoImage || error?.name !== "SecurityError") throw error;
+          canvas = document.createElement("canvas");
+          canvas.width = 1024;
+          canvas.height = 1024;
+          drawMiniQr(canvas, qrCanvas, null, profile);
+          return canvas.toDataURL("image/png");
+        }
+      } finally {
+        qrHolder.remove();
+      }
+    }
+
     byId("downloadQr").addEventListener("click", async () => {
       const button = byId("downloadQr");
       const message = byId("saveMessage");
@@ -1181,6 +1257,26 @@
         message.className = "mt-3 min-h-5 text-sm text-emerald-700";
       } catch (error) {
         showError(message, error, "Постерді жасау мүмкін болмады.");
+      } finally {
+        button.disabled = false;
+      }
+    });
+
+    byId("downloadMiniQr").addEventListener("click", async () => {
+      const button = byId("downloadMiniQr");
+      const message = byId("saveMessage");
+      button.disabled = true;
+      try {
+        if (!customerData || !signedInUser) throw new Error("Алдымен визитка деректерін сақтаңыз.");
+        const imageData = await createMiniQrPoster(customerData);
+        const link = document.createElement("a");
+        link.download = "qr-vizitka-mini.png";
+        link.href = imageData;
+        link.click();
+        message.textContent = "Шағын PNG QR-код жүктелді.";
+        message.className = "mt-3 min-h-5 text-sm text-emerald-700";
+      } catch (error) {
+        showError(message, error, "Шағын QR жасауды мүмкін болмады.");
       } finally {
         button.disabled = false;
       }
