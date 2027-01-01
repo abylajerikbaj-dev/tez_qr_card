@@ -1,6 +1,7 @@
 (() => {
   const DEFAULT_COLOR = "#ffffff";
   const STORAGE_KEY = "tez_qr_card.page_bg_color";
+  const DARK_BACKGROUND_LUMINANCE = 0.179;
   const PRESETS = [
     { color: "#f8fafc", label: "Ашық сұр" },
     { color: "#dbeafe", label: "Көгілдір" },
@@ -15,7 +16,7 @@
     const luminance = channels
       .map((channel) => channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4)
       .reduce((total, channel, index) => total + channel * [0.2126, 0.7152, 0.0722][index], 0);
-    return luminance < 0.18;
+    return luminance <= DARK_BACKGROUND_LUMINANCE;
   }
 
   function initializeBackgroundControls() {
