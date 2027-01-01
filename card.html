@@ -95,13 +95,6 @@
         </div>
         <p id="description" class="mt-3 whitespace-pre-line break-words leading-7 text-slate-600"></p>
         <p id="tagline" class="mt-2 whitespace-pre-line break-words font-semibold card-text"></p>
-        <section id="menuSection" class="mt-7 hidden border-t border-slate-100 pt-6">
-          <div class="flex flex-wrap items-center justify-between gap-3">
-            <h2 id="menuTitle" class="text-xl font-bold">Мәзір</h2>
-            <a id="menuExternalLink" class="hidden rounded-xl card-button px-4 py-2.5 text-sm font-semibold text-white hover:opacity-90" target="_blank" rel="noopener">Толық мәзір</a>
-          </div>
-          <div id="menuItems" class="mt-4 space-y-3"></div>
-        </section>
         <div class="mt-7 space-y-3">
           <button id="copyKaspi" type="button" class="brand-button kaspi hidden w-full text-left">
             <span aria-hidden="true" class="brand-icon"><svg viewBox="0 0 33 33" width="20" height="20" aria-hidden="true"><path fill="#F14635" d="M16.7475 17.6513C19.6113 18.0934 19.9984 19.7879 20.2299 21.365l.0386.2689.0263.183.1394.9281c.2728 1.7721.842 5.4505.842 7.37 0 .4797-.0422.8479-.1193 1.0502-.1285.3118-.5029.611-1.0199.8604-1.2509.3079-2.5584.4744-3.9052.4744-.1426 0-.2834-.0069-.4242-.0111-.5443-.1546-.9534-.4127-1.17-.7654-.654-1.065-.6934-3.4365-.7065-6.2083l-.0015-.3215-.0053-.8308c-.0213-2.9343-.0392-5.4643 1.0265-6.3722.4134-.3498 1-.4654 2.0961-.3394ZM10.5037 24.0398c.6691-.0349 1.0197 3.0172 1.0999 5.3323.0558 1.6115-.1133 2.2745-.3832 2.5124-.3061-.1025-.6067-.2136-.9029-.3335-.1976-.3591-.3486-.9239-.4446-1.6637-.2929-2.3254-.0383-5.8084.6308-5.8475Zm15.5585 4.5616c-.0387.2124-.0933.3763-.1606.5145-.5305.4257-1.0883.8167-1.6719 1.1684-.1859.0313-.351-.0005-.4317-.1369-.7735-1.3594-1.0638-5.623-.3153-5.9941.9759-.4714 2.7242 3.7023 2.5795 4.4481ZM16.0008.5c8.7137 0 15.7998 6.9006 15.9952 15.4873l.004.2968v.1372c-.016 3.8787-1.444 7.4272-3.7956 10.174-.0854-.0429-.2255-.183-.5074-.6047-.2917-.4239-2.8073-4.2953-2.8073-8.7325 0-.8708 1.2552-2.2311 2.3659-3.4251.8303-.8985 1.6163-1.746 1.9064-2.4121.3689-.8595.1108-1.4597-.2974-1.6631-.3695-.1808-.9238-.0489-1.3135.6425-.6388 1.1193-.844 1.3278-1.7753 2.0768-.9169.7481-2.3744 1.5016-2.3744.5265 0-.5265.8119-1.7189 1.213-2.5547.4096-.8451-.0323-1.4577-.8777-1.4577-1.6612 0-2.7634 2.1151-2.7634 2.8481s.3553.8373.3553 1.6902c0 .8596-1.8218 1.9739-3.5384 1.9739-1.6527 0-2.6116-.3345-3.0087-1.2769l-.0507-.1323-.1148-.3396c-.4074-1.1901-.6995-2.0532-1.208-2.9552-.27-.477-.6866-.8077-1.047-.0988-.4702-.3658-.7236-.7025-.7746-.9537-.0469-.2492-.0723-.7188.7327-1.8013.8035-1.0764.9166-1.8895.5146-2.3091-.1457-.149-.394-.2446-.7134-.2446-.5641 0-1.3479.2989-2.1562 1.1201-1.2559 1.2869-.5429 2.5088-.5429 3.0452 0 .536-.2302.8393-.9839 1.5685-.7592.7325-1.0213 1.3605-1.1081 3.8845-.0333 1.3005-.2623 2.0491-.4679 2.7129-.1777.5818-.3411 1.1288-.3499 1.9191-.0141.8758.1317 1.4402.3018 2.0914.167.6019.3444 1.2916.4581 2.4453.1808 1.7859.1179 3.2945-.2108 4.8364l-.0877.3863-.0205.111c-.0673.271-.1473.6001-.2555.7234C2.6408 26.3604 0 21.663 0 16.3531 0 7.5984 7.1635.5 16.0008.5Z"/></svg></span><span class="flex min-w-0 flex-1 flex-col gap-0.5 sm:flex-row sm:items-center sm:justify-between"><span id="kaspiLabel" class="max-w-full truncate leading-snug sm:mr-2">Kaspi нөмірі</span><span class="min-w-0 max-w-full truncate text-left text-sm font-medium sm:text-right"><span id="kaspiNumber" class="inline-block max-w-[65%] truncate align-bottom"></span><span id="kaspiHolderName" class="inline-block max-w-[35%] truncate align-bottom text-xs font-semibold"></span></span></span>
@@ -147,6 +140,13 @@
             </div>
             <button id="collapseWifiButton" type="button" class="card-ring mt-2 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-semibold hover:bg-slate-100">Жабу / Қайтару</button>
           </div>
+        </section>
+        <section id="menuSection" class="mt-7 hidden border-t border-slate-100 pt-6">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <h2 id="menuTitle" class="text-xl font-bold">Мәзір</h2>
+            <a id="menuExternalLink" class="hidden rounded-xl card-button px-4 py-2.5 text-sm font-semibold text-white hover:opacity-90" target="_blank" rel="noopener">Толық мәзір</a>
+          </div>
+          <div id="menuItems" class="mt-4 space-y-3"></div>
         </section>
       </div>
     </article>
@@ -425,15 +425,37 @@
         const name = typeof item.name === "string" ? item.name.trim().slice(0, 100) : "";
         const price = typeof item.price === "string" || typeof item.price === "number" ? String(item.price).trim().slice(0, 40) : "";
         const description = typeof item.description === "string" ? item.description.trim().slice(0, 240) : "";
-        if (!category && !name && !price && !description) continue;
+        let photoUrl = typeof item.photo_url === "string" ? item.photo_url.trim() : "";
+        if (photoUrl) {
+          try {
+            const url = new URL(photoUrl);
+            photoUrl = url.protocol === "https:" && !url.username && !url.password ? url.href : "";
+          } catch (error) {
+            console.warn("Мәзірдегі жарамсыз сурет сілтемесі көрсетілмеді.", error);
+            photoUrl = "";
+          }
+        }
+        if (!category && !name && !price && !description && !photoUrl) continue;
 
         const row = document.createElement("article");
-        row.className = "rounded-xl border border-slate-200 bg-white p-4";
+        row.className = "flex gap-3 rounded-xl border border-slate-200 bg-white p-4";
+        if (photoUrl) {
+          const photo = document.createElement("img");
+          photo.className = "h-20 w-20 shrink-0 rounded-lg object-cover";
+          photo.alt = name ? `${name} суреті` : "Тағам суреті";
+          photo.loading = "lazy";
+          photo.referrerPolicy = "no-referrer";
+          photo.onerror = () => photo.remove();
+          photo.src = photoUrl;
+          row.append(photo);
+        }
+        const content = document.createElement("div");
+        content.className = "min-w-0 flex-1";
         if (category) {
           const categoryLabel = document.createElement("p");
           categoryLabel.className = "text-xs font-semibold uppercase tracking-wide card-text";
           categoryLabel.textContent = category;
-          row.append(categoryLabel);
+          content.append(categoryLabel);
         }
         const heading = document.createElement("div");
         heading.className = "mt-1 flex items-start justify-between gap-3";
@@ -449,13 +471,14 @@
           priceLabel.textContent = price;
           heading.append(priceLabel);
         }
-        if (heading.childElementCount) row.append(heading);
+        if (heading.childElementCount) content.append(heading);
         if (description) {
           const details = document.createElement("p");
           details.className = "mt-2 whitespace-pre-line break-words text-sm leading-6 text-slate-600";
           details.textContent = description;
-          row.append(details);
+          content.append(details);
         }
+        row.append(content);
         byId("menuItems").append(row);
       }
     }
